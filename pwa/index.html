@@ -14,6 +14,7 @@
 <meta name="theme-color" content="#33508f">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
 <style>
+[hidden]{display:none!important}
 /* Layout: phone-first app shell — top brand bar + theme switch, hero cards, icon menu panel, recent strip, fixed bottom tab bar */
 :root{
   --bg:#f2f3f7; --panel:#ffffff; --panel2:#eef0f5; --tile:#e9ecf3; --seg-on:#ffffff;
@@ -339,43 +340,45 @@ const LESSONS=[];
 (function(){
 const SJ="병리학", n={};
 const id=(s,t)=>{const k=s+t;n[k]=(n[k]||0)+1;return s+"-"+t+"-"+n[k]};
-const M=(src,unit,q,opts,ans,exp)=>QUESTIONS.push({id:id(src,"m"),subj:SJ,src,unit,q,opts,ans,exp});
-const O=(src,unit,q,ans,exp)=>OX.push({id:id(src,"o"),subj:SJ,src,unit,q,ans,exp,type:"ox",opts:["O","X"]});
+// 병리학은 단답형(주관식)·서술형만 (사용자 요청, 2026-12-08)
+// S: ans = 정답 후보 배열. 후보 안을 쉼표로 나누면 모든 항목이 들어가야 정답. model = 정답 표시 문구
+const S=(src,unit,q,ans,exp,model)=>QUESTIONS.push({id:id(src,"s"),subj:SJ,src,unit,type:"short",q,opts:[],ans:[].concat(ans),model:model||[].concat(ans)[0],exp});
+const E=(src,unit,q,keys,model)=>QUESTIONS.push({id:id(src,"e"),subj:SJ,src,unit,type:"essay",q,opts:[],keys,model,exp:""});
 const K=(src,unit,term,def)=>KEYWORDS.push({id:id(src,"k"),subj:SJ,src,unit,term,def});
 const L=(week,no,src,unit,title,items)=>LESSONS.push({id:"pa-w"+week+"-"+no,subj:SJ,week,no,src,unit,title,items});
 
 /* ======================= Chapter 09. 종양 ======================= */
-/* ---------- 객관식 ---------- */
-M("pa9","종양의 정의·종류","종양(neoplasm)이라는 말의 뜻으로 옳은 것은?",["새롭게(neos) 만들어진 것(plasm)","부풀어 오른 덩어리","세포가 죽은 것","염증으로 생긴 혹","혈액이 고인 것"],0,"Neoplasm = neos(새로운) + plasm(만들어진 것), 즉 new + formation이다.");
-M("pa9","종양의 정의·종류","양성종양(benign tumor)의 특징으로 옳은 것은?",["전이가 되지 않는다","피막 형성이 불확실하다","침윤성으로 성장한다","충분히 수술로 제거해도 재발한다","전신쇠약·체중감소를 흔히 동반한다"],0,"양성종양은 전이가 되지 않으며 발생모세포와 유사한 형태·구조를 가진다. 나머지는 악성종양의 특징이다.");
-M("pa9","종양의 정의·종류","육종(sarcoma)이 기원하는 조직은?",["중간엽조직(mesenchymal tissue)","상피세포(epithelial cell)","피부 표피","점막상피","소화기계 상피"],0,"Sarcoma는 중간엽조직 기원, 즉 비상피성조직(근육, 뼈, 혈액)에 생긴 악성종양이다.");
-M("pa9","종양의 정의·종류","암종(carcinoma)이 기원하는 조직은?",["상피세포(epithelial cell)","근육","뼈","혈액","연골"],0,"Carcinoma는 상피세포 기원으로 상피조직(표피, 피부, 점막, 소화기계, 비뇨기계 등)에 생긴 악성종양이다.");
-M("pa9","종양의 정의·종류","다음 중 비상피성조직(중간엽조직)에 해당하지 않는 것은?",["점막","근육","뼈","혈액","연골"],0,"점막은 상피조직이다. 비상피성조직은 근육, 뼈, 혈액 등 중간엽조직이며 여기서 생긴 악성종양이 육종(sarcoma)이다.");
-M("pa9","양성 vs 악성","종양의 성장속도에 대한 설명으로 옳은 것은?",["양성종양은 느리게 자라다 일정한 크기가 되면 성장을 멈춘다","양성종양은 빨리 자라며 멈추지 않는다","악성종양은 일정 크기에서 성장을 멈춘다","양성과 악성의 성장속도는 같다","악성종양은 느리게 자라며 피막이 잘 형성된다"],0,"일반적으로 양성종양은 느리게 성장하다 일정 크기에서 멈추지만, 악성종양은 빨리 성장하면서 정지 없이 계속 자란다.");
-M("pa9","양성 vs 악성","악성종양의 특징이 아닌 것은?",["팽창성 성장과 뚜렷한 피막 형성","빠른 성장속도","침윤성 성장","전이(metastasis)","충분한 수술적 제거 후에도 재발"],0,"팽창되며 커지고 피막이 잘 형성되는 것은 양성종양의 성장양상이다. 악성은 피막형성이 불확실하고 침윤성으로 성장한다.");
-M("pa9","양성 vs 악성","악성종양 환자에서 전신쇠약·체중감소가 동반되는 이유는?",["성장이 빨라 영양물질이 많이 필요하기 때문","피막이 두껍게 형성되기 때문","전이가 일어나지 않기 때문","성장이 느려 전신 영향이 경미하기 때문","발생모세포와 형태가 같기 때문"],0,"악성종양은 성장이 빨라 영양물질이 많이 필요하므로 전신쇠약, 체중감소 등이 동반된다. 양성은 성장이 느려 전신 영향이 경미하다.");
-M("pa9","분류·명명","다음 중 양성 상피성 종양은?",["샘종(선종, adenoma)","근종(myoma)","골종(osteoma)","연골종(chondroma)","골육종(osteosarcoma)"],0,"양성 상피성 종양: 샘종(adenoma), 유두종(papilloma). 근종·골종·연골종은 양성 간엽성종양, 골육종은 악성 간엽성종양이다.");
-M("pa9","분류·명명","다음 중 양성 간엽성종양은?",["근종(myoma)","유두종(papilloma)","샘종(adenoma)","편평상피암종","골육종(osteosarcoma)"],0,"양성 간엽성종양: 근종, 골종, 연골종. 유두종·샘종은 양성 상피성, 편평상피암종은 악성 상피성, 골육종은 악성 간엽성이다.");
-M("pa9","분류·명명","이름이 -oma로 끝나지만 양성종양 명명 규칙의 예외(악성)인 것은?",["melanoma","myoma","osteoma","chondroma","papilloma"],0,"양성종양은 구성 세포 뒤에 -종(oma)을 붙이지만 melanoma, hepatoma는 예외다.");
-M("pa9","분류·명명","다음 중 악성 간엽성종양(육종)에 해당하는 것은?",["지방육종(liposarcoma)","편평상피암종","샘암종(adenocarcinoma)","위암","폐암"],0,"악성 간엽성종양 = 육종(sarcoma): 골육종, 지방육종 등. 편평상피암종·샘암종·위암·폐암은 악성 상피성종양(암종)이다.");
-M("pa9","분류·명명","다음 중 악성 상피성종양(암종)에 해당하는 것은?",["편평상피암종(squamous cell carcinoma)","골육종(osteosarcoma)","지방육종(liposarcoma)","근종(myoma)","연골종(chondroma)"],0,"악성 상피성종양 = 암종(carcinoma): 편평상피암종, 샘암종, 위암, 간암, 폐암 등.");
-M("pa9","TNM 병기","TNM 병기에서 T stage가 나타내는 것은?",["종양의 크기·범위와 주위조직 침범정도","림프절 전이 여부","원격전이 여부","환자의 나이","종양의 재발 여부"],0,"T(tumor extent): 원발 종양의 크기나 범위, 주위조직 침범정도. 1기~4기로 구분한다.");
-M("pa9","TNM 병기","TNM 병기에서 N stage의 구분 범위는?",["0기~3기","1기~4기","있음/없음(0/1)","1기~3기","0기~4기"],0,"N(lymph node status)은 림프절 전이 여부로 0~3기로 구분한다. T는 1~4기, M은 있음/없음(0/1).");
-M("pa9","TNM 병기","원격전이 여부(M stage)의 구분 방법은?",["있음/없음(0/1)","1기~4기","0기~3기","크기(cm)로 구분","T1~T4"],0,"M(distant metastasis)은 원격전이가 없으면 M0, 있으면 M1이다.");
-M("pa9","TNM 병기","TNM 표에서 T2의 정의는?",["종양의 크기가 2~5cm 정도","종양이 T2보다 크나 장기 내에 국한됨","주변 조직과 유착 및 침윤한 상태","림프절 병변의 증거가 없음","원격전이가 있음"],0,"T2: 종양 크기 2~5cm 정도. T3: T2보다 크나 장기 내 국한. T4: 주변 조직과 유착·침윤.");
-M("pa9","TNM 병기","TNM 표에서 '주변 조직과 유착 및 침윤한 상태'에 해당하는 병기는?",["T4","T1","T2","T3","N0"],0,"T4는 주변 조직과 유착 및 침윤한 상태다.");
-M("pa9","TNM 병기","TNM 병기 분류표에서 M1(원격전이 있음)이면 몇 기인가?",["4기","1기","2기","3기","0기"],0,"한눈에 보는 TNM 병기분류에서 M1은 T·N과 관계없이 4기다.");
 
-/* ---------- OX ---------- */
-O("pa9","종양의 정의·종류","양성종양은 발생모세포와 유사한 형태 및 구조를 가진다.",0,"맞다. 양성종양은 전이가 없고 발생모세포와 유사한 형태·구조를 가진다.");
-O("pa9","종양의 정의·종류","Sarcoma는 상피세포에서 기원한 악성종양이다.",1,"틀리다. Sarcoma는 중간엽조직(근육, 뼈, 혈액) 기원이다. 상피세포 기원은 carcinoma.");
-O("pa9","양성 vs 악성","양성종양은 피막이 잘 형성되며 팽창성으로 자란다.",0,"맞다. 악성은 피막형성이 불확실하고 침윤성으로 성장한다.");
-O("pa9","양성 vs 악성","악성종양은 충분한 수술적 제거 후에는 재발하지 않는다.",1,"틀리다. 악성종양은 충분한 수술적 제거 후에도 재발한다. 양성은 특이한 경우를 제외하면 재발하지 않는다.");
-O("pa9","분류·명명","Hepatoma는 -oma로 끝나지만 양성종양 명명 규칙의 예외다.",0,"맞다. melanoma, hepatoma는 예외다.");
-O("pa9","분류·명명","샘암종(adenocarcinoma)은 악성 간엽성종양이다.",1,"틀리다. 샘암종은 악성 상피성종양(암종)이다. 악성 간엽성종양은 육종(sarcoma).");
-O("pa9","TNM 병기","TNM 병기에서 N stage는 림프절 전이 여부를 나타낸다.",0,"맞다. N(lymph node status), 0~3기로 구분.");
-O("pa9","TNM 병기","T stage는 0기~3기로 구분한다.",1,"틀리다. T stage는 1~4기, N stage가 0~3기다.");
 
+/* ---------- 단답형(주관식) ---------- */
+S("pa9","종양의 정의·종류","종양(neoplasm)은 neos와 plasm의 합성어다. 각각의 뜻을 쓰시오.",["새롭게,만들어진","새로운,만들어진","new,formation"],"Neoplasm = new + formation.","neos = 새롭게(new), plasm = 만들어진 것(formation)");
+S("pa9","종양의 정의·종류","전이가 되지 않으며 발생모세포와 유사한 형태·구조를 가지는 종양은?",["양성종양","양성","benign"],"예: adenoma, papilloma, polyp, -oma.","양성종양(benign tumor)");
+S("pa9","종양의 정의·종류","형성 후 다른 조직으로 전이되는 종양은?",["악성종양","악성","malignant","암","cancer"],"악성종양 = cancers(암).","악성종양(malignant tumor)");
+S("pa9","종양의 정의·종류","중간엽조직(mesenchymal tissue)에서 기원한 악성종양을 무엇이라 하는가?",["sarcoma","육종"],"비상피성조직(근육, 뼈, 혈액)에 생긴 악성종양. 예: myosarcoma.","sarcoma(육종)");
+S("pa9","종양의 정의·종류","상피세포(epithelial cell)에서 기원한 악성종양을 무엇이라 하는가?",["carcinoma","암종"],"상피조직(표피, 피부, 점막, 소화기계, 비뇨기계 등)에 생긴 악성종양. 예: adenocarcinoma.","carcinoma(암종)");
+S("pa9","종양의 정의·종류","sarcoma가 생기는 비상피성조직의 예 3가지를 쓰시오.",["근육,뼈,혈액","근육,골,혈액"],"sarcoma = 중간엽조직 기원.","근육, 뼈, 혈액");
+S("pa9","양성 vs 악성","양성종양은 팽창되며 커지고 무엇이 잘 형성되는가?",["피막","capsule"],"악성은 피막형성이 확실하지 않으며 침윤성으로 성장한다.","피막");
+S("pa9","양성 vs 악성","피막형성이 확실하지 않은 악성종양의 성장양상(mode of growth)은?",["침윤성","침윤"],"양성: 팽창성 + 피막 / 악성: 침윤성.","침윤성 성장");
+S("pa9","양성 vs 악성","충분한 수술적 제거 후에도 재발하는 것은 양성종양과 악성종양 중 어느 것인가?",["악성","악성종양","malignant"],"양성은 특이한 경우를 제외하고 재발하지 않는다.","악성종양");
+S("pa9","양성 vs 악성","악성종양에서 영양물질이 많이 필요해 동반되는 전신증상 2가지를 쓰시오.",["전신쇠약,체중감소"],"악성종양은 성장이 빨라 영양물질이 많이 필요하다. 양성은 전신 영향이 경미하다.","전신쇠약, 체중감소");
+S("pa9","분류·명명","양성종양은 구성 세포 이름 뒤에 어떤 접미사를 붙여 명명하는가?",["oma","종"],"예: 근종(myoma), 골종(osteoma).","-종(-oma)");
+S("pa9","분류·명명","-oma로 끝나지만 양성종양 명명 규칙의 예외인 종양 2가지를 쓰시오.",["melanoma,hepatoma"],"이 둘은 이름은 -oma지만 악성이다.","melanoma, hepatoma");
+S("pa9","분류·명명","양성 상피성종양 2가지를 쓰시오.",["샘종,유두종","선종,유두종","adenoma,papilloma"],"양성 간엽성종양은 근종, 골종, 연골종.","샘종(선종, adenoma), 유두종(papilloma)");
+S("pa9","분류·명명","양성 간엽성종양 3가지를 쓰시오.",["근종,골종,연골종","myoma,osteoma,chondroma"],"양성 상피성종양은 샘종, 유두종.","근종(myoma), 골종(osteoma), 연골종(chondroma)");
+S("pa9","분류·명명","osteosarcoma의 우리말 이름은?",["골육종"],"악성 간엽성종양(육종): 육종, 골육종, 지방육종.","골육종");
+S("pa9","분류·명명","squamous cell carcinoma의 우리말 이름은?",["편평상피암종","편평세포암"],"악성 상피성종양(암종): 편평상피암종, 샘암종, 위암, 간암, 폐암.","편평상피암종");
+S("pa9","TNM 병기","TNM 병기에서 림프절 전이 여부를 나타내는 기호는?",["N","N stage","N병기","lymph node"],"T: 종양 크기·범위·주위조직 침범 / N: 림프절 / M: 원격전이.","N (lymph node status)");
+S("pa9","TNM 병기","TNM 병기에서 원격전이 여부를 나타내는 기호는?",["M","M stage","M병기","distant metastasis"],"M0: 원격전이 없음, M1: 원격전이 있음.","M (distant metastasis)");
+S("pa9","TNM 병기","T stage는 몇 기부터 몇 기까지로 구분하는가?",["1~4기","1~4","1기~4기","1기부터4기"],"N stage는 0~3기, M stage는 있음/없음(0/1).","1기~4기");
+S("pa9","TNM 병기","N stage는 몇 기부터 몇 기까지로 구분하는가?",["0~3기","0~3","0기~3기","0기부터3기"],"T stage는 1~4기.","0기~3기");
+S("pa9","TNM 병기","TNM 표에서 T2에 해당하는 종양의 크기는?",["2~5cm","2~5"],"T3: T2보다 크나 장기 내 국한, T4: 주변 조직과 유착·침윤.","2~5cm 정도");
+S("pa9","TNM 병기","주변 조직과 유착 및 침윤한 상태에 해당하는 T 병기는?",["T4"],"T2: 2~5cm, T3: T2보다 크나 장기 내 국한.","T4");
+S("pa9","TNM 병기","TNM 병기 분류표에서 M1(원격전이 있음)이면 몇 기인가?",["4기","4"],"M1은 T·N과 관계없이 4기.","4기");
+/* ---------- 서술형 ---------- */
+E("pa9","양성 vs 악성","양성종양과 악성종양의 특성을 5가지 항목(성장속도, 성장양상, 전이, 재발, 전신상태)으로 비교하여 서술하시오.",["느리","멈","팽창","피막","침윤","전이","재발","전신쇠약","체중감소"],"1. 성장속도: 양성은 느리게 자라다 일정 크기에서 멈춤 / 악성은 빨리 자라며 정지 없이 계속.\n2. 성장양상: 양성은 팽창되며 커지고 피막이 잘 형성 / 악성은 피막형성이 불확실하고 침윤성 성장.\n3. 전이: 양성은 전이 없음 / 악성은 전이.\n4. 재발: 양성은 특이한 경우 제외하고 재발 없음 / 악성은 충분한 수술적 제거 후에도 재발.\n5. 전신상태: 양성은 성장이 느려 전신 영향 경미 / 악성은 영양물질이 많이 필요해 전신쇠약·체중감소 동반.");
+E("pa9","종양의 정의·종류","sarcoma와 carcinoma를 기원 조직과 생기는 조직의 예를 들어 비교하여 서술하시오.",["중간엽","비상피","근육","뼈","혈액","상피","점막","소화기"],"sarcoma(육종): 중간엽조직(mesenchymal tissue) 기원. 비상피성조직(근육, 뼈, 혈액)에 생긴 악성종양. 예: myosarcoma, 골육종, 지방육종.\ncarcinoma(암종): 상피세포(epithelial cell) 기원. 상피조직(표피, 피부, 점막, 소화기계, 비뇨기계 등)에 생긴 악성종양. 예: adenocarcinoma, 편평상피암종, 위암, 간암, 폐암.");
+E("pa9","분류·명명","종양을 조직발생학적으로 분류하고, 양성·악성의 상피성/간엽성 종양을 예를 들어 서술하시오.",["상피성","비상피성","oma","샘종","유두종","근종","골종","연골종","암종","육종"],"조직발생학적 분류에 따라 상피성과 비상피성(신경, 결합, 근육조직 = 간엽성)으로 나눈다.\n양성종양은 구성 세포 뒤에 -종(oma)을 붙인다(예외: melanoma, hepatoma).\n- 양성 간엽성: 근종, 골종, 연골종\n- 양성 상피성: 샘종(adenoma), 유두종(papilloma)\n- 악성 상피성 = 암종(carcinoma): 편평상피암종, 샘암종, 위암, 간암, 폐암\n- 악성 간엽성 = 육종(sarcoma): 육종, 골육종, 지방육종");
+E("pa9","TNM 병기","TNM 암 병기 분류에서 T, N, M이 각각 무엇을 의미하고 어떻게 구분하는지 서술하시오.",["크기","범위","침범","림프절","원격전이","1~4","0~3"],"T(tumor extent): 종양의 크기나 범위, 주위조직 침범정도. 1~4기 (T2: 2~5cm, T3: T2보다 크나 장기 내 국한, T4: 주변 조직과 유착·침윤).\nN(lymph node status): 림프절 전이 여부. 0~3기.\nM(distant metastasis): 원격전이 여부. 있음/없음(0/1). M1이면 4기.");
 /* ---------- 키워드 카드 ---------- */
 K("pa9","종양의 정의·종류","종양(Neoplasm)","neos(새롭게) + plasm(만들어진 것) = new + formation. 양성(benign)과 악성(malignant, cancer)으로 나뉨");
 K("pa9","종양의 정의·종류","Sarcoma(육종)","중간엽조직(mesenchymal tissue) 기원 = 비상피성조직(근육, 뼈, 혈액)에 생긴 악성종양");
@@ -414,30 +417,26 @@ L(10,2,"pa9","TNM 병기","TNM 암 병기(Stage) 분류",[
 ]);
 
 /* ======================= Chap 12. 심장혈관계통 ======================= */
-/* ---------- 객관식 ---------- */
-M("pa12","선천성 심장질환","팔로 4징후(tetralogy of Fallot)의 구성요소가 아닌 것은?",["심방중격결손","폐동맥협착증","우심실비대","심실중격결손","대동맥 우방전위"],0,"팔로 4징후: ①폐동맥협착증 ②우심실비대 ③심실중격결손 ④대동맥 우방전위.");
-M("pa12","선천성 심장질환","강의자료에서 빈도가 많다고 표시된 선천성 심장질환은?",["심실사이막결손(VSD)","심방사이막결손(ASD)","팔로 4징후","하지정맥류","레이노드병"],0,"선천성 심장질환 중 심실사이막결손(심실중격결손, VSD)이 빈도가 많다.");
-M("pa12","허혈성 심장질환","가슴조임증(협심증, angina pectoris)의 기전으로 옳은 것은?",["관상동맥(coronary artery)의 연축 → 심장근육 허혈","폐동맥 협착 → 우심실비대","판막 역류 → 심비대","정맥 판막 손상 → 하지정맥류","말초혈관 연축 → 손가락 창백"],0,"협심증은 coronary artery의 spasm으로 heart muscle에 ischemia가 생기는 것이다.");
-M("pa12","허혈성 심장질환","협심증의 증상으로 옳지 않은 것은?",["오른쪽 다리로 퍼지는 방사통","심한 압박감을 동반한 가슴통증","오심(nausea)","호흡곤란(shortness of breath)","왼쪽 어깨와 팔로 방사통"],0,"협심증의 방사통(referred pain)은 왼쪽 어깨와 팔로 나타난다.");
-M("pa12","허혈성 심장질환","압박감을 동반한 가슴통증이 몇 분 이상 지속되면 heart attack을 의심하는가?",["15분","1분","5분","60분","3시간"],0,"심한 압박감을 동반한 가슴통증이 15분 이상 지속되면 heart attack이다.");
-M("pa12","심부전","심장기능상실(심부전, heart failure)의 정의로 옳은 것은?",["심장이 신체가 필요한 만큼 충분한 혈류를 공급하지 못하는 것","관상동맥 연축으로 가슴통증이 생기는 것","혈관벽에 죽상반이 생기는 것","혈전이 폐동맥을 막는 것","심실 사이 벽에 구멍이 있는 것"],0,"심부전 = 심장이 신체가 필요한 만큼의 충분한 혈류를 공급해주지 못하는 것.");
-M("pa12","심부전","강의자료에 제시된 심부전의 대표적인 원인은?",["고혈압","저혈당","빈혈","골다공증","갑상선기능저하증"],0,"심부전의 원인: 고혈압 및 기타. 좌심실 기능부전 enlargement → tachycardia, output 50% 감소 → clotting 현상.");
-M("pa12","심부전","심부전에서 심박출량(output)이 50% 감소하면 나타나는 현상은?",["응고(clotting) 현상","서맥","혈관 확장","출혈 경향","용혈"],0,"output 50% 감소 → clotting 현상 발생.");
-M("pa12","심부전","울혈성 심부전 증상 그림에 나온 것이 아닌 것은?",["다리 근육 위축","기침(coughing)","호흡곤란·피로","복수(배의 부종)","발목·다리 부종"],0,"그림의 증상: 기침, 피로, 호흡곤란, 폐부종, 흉막삼출, 심장 펌프 기능 약화, 복수, 발목·다리 부종.");
-M("pa12","혈관질환","버거씨병(Buerger's disease)의 다른 이름은?",["폐색성 혈전혈관염(thromboangiitis obliterans)","죽상동맥경화증","폐색전증","동맥류","하지정맥류"],0,"버거씨병 = 폐색(쇄)성 혈전혈관염(thromboangiitis obliterans).");
-M("pa12","혈관질환","지주막하출혈(subarachnoid hemorrhage)의 약 65%를 차지하는 원인 혈관질환은?",["동맥류(aneurysm)","하지정맥류","레이노드병","버거씨병","폐색전증"],0,"동맥류(aneurysm)는 subarachnoid hemorrhage의 65%를 차지한다.");
-M("pa12","혈관질환","'혈관벽의 병리적 소견'으로 강조된 혈관질환은?",["죽상동맥경화증(atherosclerosis)","레이노드병","하지정맥류","폐색전증","팔로 4징후"],0,"죽상동맥경화증: 혈관벽의 병리적소견!!! (강의자료 강조)");
-M("pa12","혈관질환","다음 중 강의자료의 혈관질환 목록에 없는 것은?",["다발성 경화증","레이노드병","하지정맥류","폐색전증","버거씨병"],0,"혈관질환: 죽상동맥경화증, 동맥류, 레이노드병, 버거씨병, 하지정맥류, 폐색전증. 다발성 경화증은 신경계 탈수초성 질환이다.");
 
-/* ---------- OX ---------- */
-O("pa12","선천성 심장질환","팔로 4징후에는 좌심실비대가 포함된다.",1,"틀리다. 우심실비대다. (폐동맥협착증, 우심실비대, 심실중격결손, 대동맥 우방전위)");
-O("pa12","허혈성 심장질환","협심증은 관상동맥 연축으로 심장근육에 허혈이 생기는 질환이다.",0,"맞다. Coronary artery의 spasm → heart muscle ischemia.");
-O("pa12","허혈성 심장질환","협심증의 방사통은 왼쪽 어깨와 팔로 나타난다.",0,"맞다. 왼쪽 어깨와 팔로 방사통(referred pain).");
-O("pa12","심부전","심부전에서 좌심실 기능부전으로 심장이 커지면 서맥(bradycardia)이 생긴다.",1,"틀리다. 좌심실 기능부전 enlargement → tachycardia(빈맥).");
-O("pa12","심부전","울혈성 심부전에서는 발목과 다리가 붓는다.",0,"맞다. 그림의 증상에 swelling in ankles and legs, 복수, 폐부종, 흉막삼출 등이 있다.");
-O("pa12","혈관질환","버거씨병은 폐색성 혈전혈관염이라고도 한다.",0,"맞다. thromboangiitis obliterans.");
-O("pa12","혈관질환","동맥류는 지주막하출혈 원인의 약 15%를 차지한다.",1,"틀리다. 동맥류는 subarachnoid hemorrhage의 65%를 차지한다.");
 
+/* ---------- 단답형(주관식) ---------- */
+S("pa12","선천성 심장질환","팔로 4징후(tetralogy of Fallot)의 4가지 구성요소를 쓰시오.",["폐동맥협착,우심실비대,심실중격결손,대동맥우방전위","폐동맥협착,우심실비대,심실사이막결손,대동맥우방전위"],"①폐동맥협착증 ②우심실비대 ③심실중격결손 ④대동맥 우방전위.","폐동맥협착증, 우심실비대, 심실중격결손, 대동맥 우방전위");
+S("pa12","선천성 심장질환","선천성 심장질환 중 빈도가 많은 것으로 표시된 질환은?",["심실중격결손","심실사이막결손","VSD","ventricular septal defect"],"선천성 심장질환: 심방사이막결손(ASD), 심실사이막결손(VSD, 빈도 多), 팔로 4징후.","심실사이막결손(심실중격결손, VSD)");
+S("pa12","허혈성 심장질환","가슴조임증(협심증)은 어떤 혈관의 어떤 현상으로 심장근육에 허혈이 생기는가?",["관상동맥,연축","coronary,spasm"],"Coronary artery의 spasm → heart muscle ischemia.","관상동맥(coronary artery)의 연축(spasm)");
+S("pa12","허혈성 심장질환","압박감을 동반한 가슴통증이 몇 분 이상 지속되면 heart attack으로 보는가?",["15분","15"],"협심증 증상: 압박감 동반 가슴통증, nausea, 호흡곤란, 왼쪽 어깨·팔 방사통.","15분");
+S("pa12","허혈성 심장질환","협심증에서 방사통(referred pain)이 나타나는 부위는?",["왼쪽어깨,팔","왼어깨,팔","좌측어깨,팔","왼쪽,어깨,팔"],"왼쪽 어깨와 팔로 방사통.","왼쪽 어깨와 팔");
+S("pa12","심부전","심장이 신체가 필요한 만큼 충분한 혈류를 공급해주지 못하는 상태는?",["심부전","심장기능상실","heart failure","울혈성심부전"],"심장기능상실(심부전, heart failure), 울혈성 심부전(congestive heart failure).","심장기능상실(심부전)");
+S("pa12","심부전","강의자료에 제시된 심부전의 대표적인 원인은?",["고혈압","hypertension"],"원인: 고혈압 및 기타.","고혈압");
+S("pa12","심부전","심부전에서 좌심실 기능부전으로 심장이 커지면(enlargement) 나타나는 맥박 변화는?",["tachycardia","빈맥"],"좌심실의 기능부전 enlargement → tachycardia.","tachycardia(빈맥)");
+S("pa12","심부전","심부전에서 심박출량(output)이 50% 감소하면 발생하는 현상은?",["clotting","응고"],"output 50% 감소 → clotting 현상 발생.","clotting(응고) 현상");
+S("pa12","혈관질환","혈관벽의 병리적 소견으로 강조된 혈관질환은?",["죽상동맥경화","죽상경화","atherosclerosis"],"죽상동맥경화증(atherosclerosis): 혈관벽의 병리적소견!!!","죽상동맥경화증(atherosclerosis)");
+S("pa12","혈관질환","지주막하출혈(subarachnoid hemorrhage)의 65%를 차지하는 혈관질환은?",["동맥류","aneurysm"],"동맥류(Aneurysm): subarachnoid hemorrhage의 65%.","동맥류(aneurysm)");
+S("pa12","혈관질환","버거씨병(Buerger's disease)의 다른 이름은?",["폐색성혈전혈관염","폐쇄성혈전혈관염","thromboangiitis obliterans"],"폐색(쇄)성 혈전혈관염.","폐색(쇄)성 혈전혈관염(thromboangiitis obliterans)");
+/* ---------- 서술형 ---------- */
+E("pa12","허혈성 심장질환","가슴조임증(협심증, angina pectoris)의 기전과 증상을 서술하시오.",["관상동맥","연축","허혈","가슴통증","15분","호흡곤란","왼쪽","어깨"],"기전: Coronary artery(관상동맥)의 spasm(연축) → heart muscle의 ischemia(허혈).\n증상: 심한 압박감을 동반한 가슴통증(15분 이상 지속 시 heart attack), nausea, 호흡곤란(shortness of breath), 왼쪽 어깨와 팔로 방사통(referred pain).");
+E("pa12","심부전","심부전(울혈성 심부전)의 정의, 원인, 증상을 서술하시오.",["혈류","고혈압","tachycardia","clotting","호흡곤란","폐부종","복수","부종"],"정의: 심장이 신체가 필요한 만큼의 충분한 혈류를 공급해주지 못하는 것.\n원인: 고혈압 및 기타. 좌심실 기능부전 enlargement → tachycardia, output 50% 감소 → clotting 현상.\n증상(그림): 기침, 피로, 호흡곤란, 폐부종, 흉막삼출, 복수, 발목·다리 부종.");
+E("pa12","선천성 심장질환","선천성 심장질환의 종류를 쓰고, 팔로 4징후의 구성요소를 서술하시오.",["심방","심실","팔로","폐동맥협착","우심실비대","대동맥"],"선천성 심장질환: 심방사이막결손(ASD), 심실사이막결손(VSD, 빈도 多), 팔로 4징후(TF).\n팔로 4징후: ①폐동맥협착증 ②우심실비대 ③심실중격결손 ④대동맥 우방전위.");
+E("pa12","혈관질환","강의자료의 혈관질환 6가지를 쓰고 각각의 특징을 아는 대로 서술하시오.",["죽상동맥경화","동맥류","레이노드","버거","하지정맥류","폐색전"],"- 죽상동맥경화증(atherosclerosis): 혈관벽의 병리적 소견\n- 동맥류(aneurysm): subarachnoid hemorrhage의 65%\n- 레이노드병(Raynaud's disease)\n- 버거씨병(Buerger's disease): 폐색(쇄)성 혈전혈관염(thromboangiitis obliterans)\n- 하지정맥류(varicose vein)\n- 폐색전증(pulmonary embolism)");
 /* ---------- 키워드 카드 ---------- */
 K("pa12","선천성 심장질환","팔로 4징후 (TF)","①폐동맥협착증 ②우심실비대 ③심실중격결손 ④대동맥 우방전위");
 K("pa12","선천성 심장질환","선천성 심장질환 종류","심방사이막결손(ASD), 심실사이막결손(VSD, 빈도 多), 팔로 4징후");
@@ -463,39 +462,34 @@ L(11,2,"pa12","심부전·혈관질환","심부전과 혈관질환",[
 ]);
 
 /* ======================= Chap 17. 신경계 질환 ======================= */
-/* ---------- 객관식 ---------- */
-M("pa17","뇌졸중","뇌졸중에서 출혈(hemorrhage)과 허혈(ischemia)의 비율은?",["출혈 15% : 허혈 85%","출혈 85% : 허혈 15%","출혈 50% : 허혈 50%","출혈 35% : 허혈 65%","출혈 65% : 허혈 35%"],0,"Hemorrhage 15%, Ischemia 85%.");
-M("pa17","뇌졸중","출혈성 뇌졸중에 해당하지 않는 것은?",["Lacunar stroke","Epidural hemorrhage","Subdural hemorrhage","Subarachnoid hemorrhage","Intracerebral hemorrhage"],0,"Lacunar stroke는 thrombotic·embolic stroke와 함께 허혈성(ischemia)에 속한다.");
-M("pa17","뇌졸중","Ganglionic hemorrhage와 Lobar hemorrhage는 어떤 출혈의 세부 분류인가?",["뇌내출혈(intracerebral hemorrhage)","경막외출혈(epidural)","경막하출혈(subdural)","지주막하출혈(subarachnoid)","뇌실내출혈(intraventricular)"],0,"Intracerebral hemorrhage → Ganglionic hemorrhage, Lobar hemorrhage.");
-M("pa17","뇌졸중","다음 중 허혈성 뇌졸중(ischemia)에 해당하는 것은?",["Embolic stroke","Subdural hemorrhage","Epidural hemorrhage","Subarachnoid hemorrhage","Lobar hemorrhage"],0,"허혈성: Thrombotic, Embolic, Lacunar stroke. 나머지는 출혈성이다.");
-M("pa17","탈수초성 질환","탈수초성 질환(demyelinating disease)의 병리로 옳은 것은?",["oligodendroglia 손상 또는 수초(myelin) 자체의 파괴","도파민 신경세포 소실","아밀로이드판 침착","상·하위 운동신경세포의 선택적 파괴","관상동맥 연축"],0,"탈수초성 질환: infection, trauma, pregnancy 등 → oligodendroglia의 손상이나 수초 자체의 파괴.");
-M("pa17","탈수초성 질환","다발성 경화증(MS)의 샤르코 3징후로 옳은 조합은?",["눈떨림 · 의도진전 · 언어장애(scanning speech)","눈떨림 · 안정떨림 · 언어장애","안구마비 · 운동실조 · 반사소실","서동 · 강직 · 안정떨림","무도운동 · 치매 · 경련"],0,"샤르코 3징후: nystagmus, intention tremor, scanning speech. ③은 Miller-Fisher, ④는 파킨슨, ⑤는 헌팅턴.");
-M("pa17","탈수초성 질환","다발성 경화증의 초기 호소(initial complaints)로 더 흔한 것은?",["감각장애 및 뇌신경장애","운동장애 및 소뇌이상","무도운동","치매","호흡장애"],0,"MS initial complaints: 감각 장애 및 뇌신경 장애 > 운동장애 및 소뇌이상.");
-M("pa17","탈수초성 질환","다발성 경화증과 관련된 징후가 아닌 것은?",["Cogwheel rigidity","Lhermitte sign","Uhthoff's phenomenon","Nystagmus","Intention tremor"],0,"Cogwheel rigidity는 파킨슨병의 증상이다. MS: 샤르코 3징후, Lhermitte sign, Uhthoff's phenomenon.");
-M("pa17","탈수초성 질환","Guillain-Barré syndrome에 대한 설명으로 옳은 것은?",["PNS 질환이며 대칭성 상행성 운동마비가 나타난다","CNS 질환이며 샤르코 3징후가 나타난다","기저핵의 GABA 감소로 생긴다","흑질의 도파민 감소로 생긴다","상·하위 운동신경세포가 선택적으로 파괴된다"],0,"GBS = AIDP(Acute inflammatory demyelinating polyneuropathy), PNS. 대칭성 상행성 운동마비.");
-M("pa17","탈수초성 질환","Miller-Fisher syndrome의 3징후(triad)는?",["안근마비(ophthalmoplegia) · 운동실조(ataxia) · 반사소실(areflexia)","눈떨림 · 의도진전 · 언어장애","서동 · 강직 · 안정떨림","무도운동 · 치매 · 경련","근약화 · 연축 · 구음장애"],0,"Miller-Fisher syndrome triad: ophthalmoplegia, ataxia, areflexia.");
-M("pa17","퇴행성 질환","알츠하이머병의 병리 소견으로 옳은 것은?",["노인판(아밀로이드판) 침착과 신경원섬유매듭(타우단백질) 형성","흑질 도파민 신경세포 소실","선조체 GABA 감소","수초 파괴","상·하위 운동신경세포 파괴"],0,"Alzheimer: 노인판(senile plaque, amyloid plaques 침착), 신경원섬유매듭(tangle, 타우단백질) 형성.");
-M("pa17","퇴행성 질환","파킨슨증(Parkinsonism)의 병변 부위와 관련 신경전달물질은?",["흑질(substantia nigra) - 도파민","선조체(striatum) - GABA","대뇌피질 - 아밀로이드","척수 전각 - 글루타민산","소뇌 - 아세틸콜린"],0,"Parkinsonism: Substantia nigra, Dopamine. Huntington: Striatum, GABA.");
-M("pa17","퇴행성 질환","파킨슨증의 주요 증상으로 옳은 것은?",["안정 시 떨림(resting tremor)","무도성 운동","의도진전(intention tremor)","대칭성 상행성 운동마비","안근마비(ophthalmoplegia)"],0,"파킨슨: bradykinesia, cogwheel rigidity, resting tremor. 무도운동은 헌팅턴, 의도진전은 MS, 상행성 마비는 GBS, 안근마비는 Miller-Fisher.");
-M("pa17","퇴행성 질환","헌팅턴 무도병(Huntington's chorea)의 특징이 아닌 것은?",["흑질의 도파민 감소","선조체(striatum) - GABA","무도성 운동","치매 증상","유전"],0,"헌팅턴: Striatum, GABA. 무도성 운동, 치매, 유전, 전신성 경련, 운동과잉. 흑질-도파민은 파킨슨이다.");
-M("pa17","퇴행성 질환","기저핵을 침범하는 퇴행성 질환끼리 묶은 것은?",["파킨슨증, 헌팅턴 무도병","알츠하이머병, 파킨슨증","다발성 경화증, 길랭-바레","알츠하이머병, ALS","헌팅턴 무도병, 다발성 경화증"],0,"대뇌 피질 침범: 치매(알츠하이머). 기저핵 침범: 파킨슨증, 헌팅턴 무도병.");
-M("pa17","ALS","근위축성 측삭경화증(ALS)의 정의로 옳은 것은?",["상위+하위 운동신경세포의 선택적 파괴","하위 운동신경세포만의 파괴","감각신경의 탈수초","흑질 도파민 세포 소실","말초신경의 염증성 탈수초"],0,"ALS: 운동신경세포의 선택적 파괴(Upper MN + Lower MN).");
-M("pa17","ALS","ALS의 원인에 대한 설명으로 옳은 것은?",["90~95%가 원인 불명이며 유전성은 5~10%, 남성에서 더 많다","대부분 유전성이며 여성에서 더 많다","감염 후에 생기는 자가면역 질환이다","관상동맥 연축이 원인이다","흑질의 도파민 감소가 원인이다"],0,"ALS 원인: unknown cause 90-95% (글루타민산 과잉설, 신경영양인자 결핍설 등), 유전성 5-10%, 남>여.");
-M("pa17","ALS","ALS의 예후로 옳은 것은?",["평균 3~4년, 5~10년 이내 사망","대부분 자연 회복","평균 20년 이상 생존","1개월 이내 사망","증상이 상행하다 수주 내 회복"],0,"ALS 예후: 평균 3~4년, 5~10년 이내 사망. 호흡장애로 수년 내 사망.");
-M("pa17","ALS","ALS 환자의 물리치료 목표로 강의자료에 제시되지 않은 것은?",["근력 완전 회복","관절구축 예방","독립적 일상생활 동작 수행","호흡물리치료를 통한 생명 연장","삶의 질 강화"],0,"ALS 물리치료: 관절구축 예방, 독립적 일상생활 동작 수행, 호흡물리치료를 통한 생명 연장과 삶의 질 강화.");
-M("pa17","ALS","ALS 진단에 사용되는 검사로 강의자료에 제시된 것은?",["근전도 & 신경전도 검사, 임상적 증상","혈중 도파민 측정","관상동맥 조영술","TNM 병기 분류","뇌척수액 아밀로이드 검사"],0,"ALS 진단: 근전도 & 신경전도 검사, 임상적 증상.");
 
-/* ---------- OX ---------- */
-O("pa17","뇌졸중","뇌졸중은 허혈성보다 출혈성이 더 많다.",1,"틀리다. Ischemia 85%, Hemorrhage 15%.");
-O("pa17","뇌졸중","Lacunar stroke는 허혈성 뇌졸중에 속한다.",0,"맞다. Thrombotic, Embolic, Lacunar stroke가 허혈성.");
-O("pa17","탈수초성 질환","다발성 경화증은 CNS, 길랭-바레 증후군은 PNS의 탈수초성 질환이다.",0,"맞다. MS - CNS, GBS(AIDP) - PNS.");
-O("pa17","탈수초성 질환","다발성 경화증은 초기에 운동장애·소뇌이상이 감각장애보다 흔하다.",1,"틀리다. 감각 장애 및 뇌신경 장애 > 운동장애 및 소뇌이상.");
-O("pa17","탈수초성 질환","길랭-바레 증후군은 대칭성 하행성 운동마비가 특징이다.",1,"틀리다. 대칭성 '상행성' 운동마비다.");
-O("pa17","퇴행성 질환","알츠하이머병에서 신경원섬유매듭(tangle)은 타우단백질로 형성된다.",0,"맞다. 노인판은 아밀로이드, 신경원섬유매듭은 타우단백질.");
-O("pa17","퇴행성 질환","헌팅턴 무도병은 흑질의 도파민과 관련된다.",1,"틀리다. 헌팅턴은 선조체(striatum)·GABA. 흑질·도파민은 파킨슨.");
-O("pa17","ALS","ALS는 상위와 하위 운동신경세포가 모두 선택적으로 파괴되는 질환이다.",0,"맞다. Upper MN + Lower MN.");
-O("pa17","ALS","ALS는 여성에서 더 많이 발생한다.",1,"틀리다. 남 > 여.");
 
+/* ---------- 단답형(주관식) ---------- */
+S("pa17","뇌졸중","뇌졸중에서 출혈(hemorrhage)과 허혈(ischemia)의 비율(%)을 쓰시오.",["15,85"],"Hemorrhage 15%, Ischemia 85%.","출혈 15% : 허혈 85%");
+S("pa17","뇌졸중","뇌내출혈(intracerebral hemorrhage)의 세부 분류 2가지를 쓰시오.",["ganglionic,lobar"],"출혈: epidural, subdural, subarachnoid, intracerebral(ganglionic, lobar).","Ganglionic hemorrhage, Lobar hemorrhage");
+S("pa17","뇌졸중","허혈성 뇌졸중(ischemia)의 종류 3가지를 쓰시오.",["thrombotic,embolic,lacunar","혈전,색전,열공"],"Ischemia 85%.","Thrombotic stroke, Embolic stroke, Lacunar stroke");
+S("pa17","탈수초성 질환","탈수초성 질환에서 손상되는 신경아교세포는?",["oligodendroglia","희소돌기아교","핍지교"],"oligodendroglia의 손상이나 수초(myelin) 자체의 파괴.","oligodendroglia(희소돌기아교세포)");
+S("pa17","탈수초성 질환","강의자료에 제시된 탈수초성 질환의 원인 3가지를 쓰시오.",["infection,trauma,pregnancy","감염,외상,임신"],"→ oligodendroglia 손상이나 myelin 자체의 파괴.","infection(감염), trauma(외상), pregnancy(임신)");
+S("pa17","탈수초성 질환","다발성 경화증의 샤르코 3징후를 쓰시오.",["눈떨림,의도진전,언어장애","nystagmus,intention,scanning","안구진탕,의도진전,언어장애"],"nystagmus, intention tremor, scanning speech.","눈떨림(nystagmus), 의도진전(intention tremor), 언어장애(scanning speech)");
+S("pa17","탈수초성 질환","다발성 경화증과 관련해 강의자료에 제시된 sign과 phenomenon의 이름을 쓰시오.",["lhermitte,uhthoff"],"MS: 샤르코 3징후, Lhermitte sign, Uhthoff's phenomenon.","Lhermitte sign, Uhthoff's phenomenon");
+S("pa17","탈수초성 질환","다발성 경화증은 중추신경계(CNS)와 말초신경계(PNS) 중 어디의 질환인가?",["CNS","중추"],"길랭-바레 증후군은 PNS.","CNS(중추신경계)");
+S("pa17","탈수초성 질환","길랭-바레 증후군(Guillain-Barré syndrome)의 다른 이름(약어)은?",["AIDP","acute inflammatory demyelinating polyneuropathy"],"PNS 질환. 대칭성 상행성 운동마비.","AIDP (Acute inflammatory demyelinating polyneuropathy)");
+S("pa17","탈수초성 질환","길랭-바레 증후군의 운동마비 양상은?",["대칭,상행"],"PNS의 탈수초성 질환.","대칭성 상행성 운동마비");
+S("pa17","탈수초성 질환","Miller-Fisher syndrome의 3징후(triad)를 쓰시오.",["ophthalmoplegia,ataxia,areflexia","안근마비,운동실조,반사소실"],"길랭-바레 증후군의 변형.","ophthalmoplegia(안근마비), ataxia(운동실조), areflexia(반사소실)");
+S("pa17","퇴행성 질환","알츠하이머병의 노인판(senile plaque)에 침착되는 물질은?",["아밀로이드","amyloid"],"노인판: Amyloid plaques 침착. 신경원섬유매듭(tangle): 타우단백질.","아밀로이드(amyloid)");
+S("pa17","퇴행성 질환","알츠하이머병의 신경원섬유매듭(tangle)을 형성하는 단백질은?",["타우","tau","타우단백"],"노인판은 아밀로이드.","타우단백질");
+S("pa17","퇴행성 질환","파킨슨증(Parkinsonism)의 병변 부위와 관련 신경전달물질을 쓰시오.",["흑질,도파민","substantia nigra,dopamine"],"헌팅턴은 선조체(striatum) - GABA.","흑질(substantia nigra) - 도파민(dopamine)");
+S("pa17","퇴행성 질환","파킨슨증의 주요 증상 3가지를 쓰시오.",["서동,강직,떨림","운동완서,강직,떨림","bradykinesia,rigidity,tremor","akinesia,rigidity,tremor","운동불능,강직,떨림"],"bradykinesia(akinesia), (cogwheel) rigidity, resting tremor.","서동(bradykinesia, akinesia), 톱니바퀴 강직(cogwheel rigidity), 안정 시 떨림(resting tremor)");
+S("pa17","퇴행성 질환","헌팅턴 무도병의 병변 부위와 관련 신경전달물질을 쓰시오.",["선조체,GABA","striatum,gaba","선조체,가바"],"파킨슨은 흑질 - 도파민.","선조체(striatum) - GABA");
+S("pa17","ALS","ALS(근위축성 측삭경화증)에서 선택적으로 파괴되는 세포는?",["상위,하위","upper,lower","UMN,LMN"],"운동신경세포의 선택적 파괴(Upper MN + Lower MN).","상위 운동신경세포 + 하위 운동신경세포 (Upper MN + Lower MN)");
+S("pa17","ALS","ALS에서 원인 불명(unknown cause)의 비율은?",["90~95%","90~95"],"유전성 5~10%. 가설: 글루타민산 과잉설, 신경영양인자 결핍설 등.","90~95%");
+S("pa17","ALS","ALS의 평균 예후(생존 기간)는?",["3~4년","3~4"],"평균 3~4년, 5~10년 이내 사망.","평균 3~4년 (5~10년 이내 사망)");
+S("pa17","ALS","ALS 진단에 사용하는 검사 2가지를 쓰시오.",["근전도,신경전도","EMG,NCS","EMG,NCV"],"+ 임상적 증상.","근전도 & 신경전도 검사");
+/* ---------- 서술형 ---------- */
+E("pa17","뇌졸중","뇌졸중을 출혈성과 허혈성으로 나누어 비율과 종류를 서술하시오.",["15","85","epidural","subdural","subarachnoid","intracerebral","thrombotic","embolic","lacunar"],"Hemorrhage(15%): Epidural, Subdural, Subarachnoid, Intracerebral hemorrhage(Ganglionic, Lobar).\nIschemia(85%): Thrombotic stroke, Embolic stroke, Lacunar stroke.");
+E("pa17","탈수초성 질환","다발성 경화증(MS)과 길랭-바레 증후군(GBS)을 비교하여 서술하시오.",["CNS","PNS","눈떨림","의도진전","언어장애","Lhermitte","Uhthoff","AIDP","상행"],"공통: 탈수초성 질환(infection, trauma, pregnancy 등 → oligodendroglia 손상 또는 myelin 파괴).\nMS(CNS): 샤르코 3징후(눈떨림, 의도진전, scanning speech), Lhermitte sign, Uhthoff's phenomenon. 초기 호소는 감각·뇌신경 장애 > 운동장애·소뇌이상.\nGBS(PNS): = AIDP. 대칭성 상행성 운동마비. 변형인 Miller-Fisher syndrome은 ophthalmoplegia, ataxia, areflexia.");
+E("pa17","퇴행성 질환","알츠하이머병, 파킨슨증, 헌팅턴 무도병의 침범 부위와 특징을 비교하여 서술하시오.",["대뇌피질","아밀로이드","타우","기저핵","흑질","도파민","선조체","GABA","무도"],"알츠하이머병(대뇌피질 침범, 치매): 노인판(아밀로이드판 침착), 신경원섬유매듭(타우단백질).\n파킨슨증(기저핵): substantia nigra - dopamine. 서동(akinesia), cogwheel rigidity, resting tremor.\n헌팅턴 무도병(기저핵): striatum - GABA. 무도성 운동, 치매, 유전, 전신성 경련, 운동과잉.");
+E("pa17","ALS","ALS의 정의, 원인, 증상, 예후와 물리치료 목표를 서술하시오.",["상위","하위","90","유전","남","연하","호흡","3~4년","구축","일상생활"],"정의: 운동신경세포의 선택적 파괴(Upper MN + Lower MN).\n원인: unknown cause 90~95%(글루타민산 과잉설, 신경영양인자 결핍설 등), 유전성 5~10%, 남>여.\n증상: 경미한 운동장애로 시작, 근육약화 + 연축, 구음장애·연하장애 → 호흡장애로 수년 내 사망.\n진단: 근전도·신경전도 검사, 임상 증상. 예후: 평균 3~4년, 5~10년 이내 사망. 치료: 글루타민산 억제 약물 등.\n물리치료: 관절구축 예방, 독립적 일상생활 동작 수행, 호흡물리치료를 통한 생명 연장과 삶의 질 강화.");
 /* ---------- 키워드 카드 ---------- */
 K("pa17","뇌졸중","뇌졸중 분류","Hemorrhage 15%(epidural, subdural, subarachnoid, intracerebral[ganglionic, lobar]) / Ischemia 85%(thrombotic, embolic, lacunar)");
 K("pa17","탈수초성 질환","탈수초성 질환","infection, trauma, pregnancy 등 → oligodendroglia 손상 또는 myelin 자체 파괴");
