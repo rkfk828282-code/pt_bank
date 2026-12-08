@@ -1,0 +1,4 @@
+# Netlify가 GitHub 저장소와 연결돼 있으면, push할 때마다 pwa/ 폴더가 자동 배포된다.
+# (빌드는 Claude가 미리 해서 pwa/index.html을 커밋하므로 Netlify에서 빌드 명령은 필요 없다.)
+[build]
+  publish = "pwa"

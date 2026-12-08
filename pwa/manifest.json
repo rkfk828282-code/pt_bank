@@ -1,0 +1,25 @@
+{
+  "name": "피티뱅크",
+  "short_name": "피티뱅크",
+  "description": "물리치료학과 공부 앱 — 문제풀기, OX퀴즈, 키워드카드, 오답노트",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f2f3f7",
+  "theme_color": "#33508f",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

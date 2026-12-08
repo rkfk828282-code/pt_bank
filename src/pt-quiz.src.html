@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>피티뱅크</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>
+/* Layout: phone-first app shell — top brand bar + theme switch, hero cards, icon menu panel, recent strip, fixed bottom tab bar */
+:root{
+  --bg:#f2f3f7; --panel:#ffffff; --panel2:#eef0f5; --tile:#e9ecf3; --seg-on:#ffffff;
+  --ink:#15171c; --muted:#6a7080; --line:#dfe3ea;
+  --hero:#33508f; --hero-ink:#ffffff; --hero-sub:#d3dcf2;
+  --accent:#3a5bc0; --badge:#2fae68; --ok:#23925a; --ok-soft:#e2f4ea; --bad:#cf4637; --bad-soft:#fbe8e5;
+  --sans:"Noto Sans KR",system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111216; --panel:#1b1d22; --panel2:#24262d; --tile:#2b2e36; --seg-on:#363943;
+  --ink:#eef0f5; --muted:#9ba1ae; --line:#2b2e36;
+  --hero:#2f4578; --hero-ink:#ffffff; --hero-sub:#c2cce6;
+  --accent:#8aa5f5; --badge:#3cc07a; --ok:#5fd08f; --ok-soft:#1b3326; --bad:#f17b6d; --bad-soft:#3b211e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111216; --panel:#1b1d22; --panel2:#24262d; --tile:#2b2e36; --seg-on:#363943;
+  --ink:#eef0f5; --muted:#9ba1ae; --line:#2b2e36;
+  --hero:#2f4578; --hero-ink:#ffffff; --hero-sub:#c2cce6;
+  --accent:#8aa5f5; --badge:#3cc07a; --ok:#5fd08f; --ok-soft:#1b3326; --bad:#f17b6d; --bad-soft:#3b211e; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;padding-inline:16px;padding-block:20px 110px}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:10px;padding-block:8px 18px;border-bottom:1px solid var(--line)}
+.top h1{flex:1;min-width:0;margin:0;font-size:30px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1.sub{font-size:21px;font-weight:700}
+.back{border:0;background:var(--panel);width:38px;height:38px;border-radius:12px;font-size:20px;cursor:pointer;flex:none}
+.tseg{display:flex;background:var(--panel);border-radius:14px;padding:4px;gap:2px;flex:none}
+.tseg button{border:0;background:none;padding:7px 10px;border-radius:10px;font-size:13px;color:var(--muted);cursor:pointer;line-height:1}
+.tseg button.on{background:var(--seg-on);color:var(--ink);font-weight:700}
+.av{width:44px;height:44px;border-radius:50%;background:var(--hero);color:var(--hero-ink);display:grid;place-items:center;font-weight:700;font-size:17px;flex:none}
+
+/* home */
+.greet{margin:22px 0 2px;color:var(--muted);font-size:14px}
+.ask{margin:0 0 18px;font-size:28px;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+.search{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:999px;padding:15px 20px}
+.search input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;outline:none}
+.search input::placeholder{color:var(--muted)}
+.sr{margin-top:8px;background:var(--panel);border-radius:18px;overflow:hidden}
+.sr button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:12px 18px;cursor:pointer;font-size:14px}
+.sr button:first-child{border-top:0}
+.sr small{display:block;color:var(--muted);font-size:12px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.hcard{position:relative;text-align:left;border:0;border-radius:24px;padding:22px 20px;min-height:158px;background:var(--panel);cursor:pointer;overflow:hidden}
+.hcard strong{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em;padding-right:44px}
+.hcard span{display:block;margin-top:4px;font-size:14px;color:var(--muted)}
+.hcard i{position:absolute;right:16px;top:16px;font-style:normal;font-size:38px;line-height:1}
+.hcard.blue{background:var(--hero);color:var(--hero-ink)}
+.hcard.blue span{color:var(--hero-sub)}
+
+.panel{background:var(--panel);border-radius:26px;padding:22px 16px;margin-top:14px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 6px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;cursor:pointer;font-size:14px;font-weight:700;letter-spacing:-.02em;padding:0}
+.tile .ic{position:relative;width:60px;height:60px;border-radius:18px;background:var(--tile);display:grid;place-items:center;font-size:30px}
+.tile .bd{position:absolute;top:-8px;right:-8px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--badge);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;border:2px solid var(--panel)}
+.sec-h{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-inline:4px}
+.sec-h h3{flex:1;margin:0;font-size:21px;font-weight:800;letter-spacing:-.02em}
+.seg2{display:flex;background:var(--panel2);border-radius:14px;padding:4px}
+.seg2 button{border:0;background:none;padding:7px 14px;border-radius:10px;font-size:14px;color:var(--muted);cursor:pointer}
+.seg2 button.on{background:var(--seg-on);color:var(--ink);font-weight:700}
+.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.rc{flex:0 0 calc(50% - 6px);min-width:150px;scroll-snap-align:start;text-align:left;border:0;background:var(--panel2);border-radius:20px;padding:16px;cursor:pointer}
+.rc .h{display:flex;align-items:baseline;gap:6px}
+.rc .h b{flex:1;font-size:17px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc .h em{font-style:normal;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rc .m{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-top:4px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.rc .pill{margin-top:12px;background:var(--panel);border-radius:12px;padding:9px 12px;font-size:14px;font-weight:700}
+.empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:14px;background:var(--panel2);border-radius:18px;flex:1}
+.more{display:block;width:100%;margin-top:14px;border:0;background:var(--panel2);border-radius:16px;padding:13px;color:var(--accent);font-weight:700;cursor:pointer;font-size:14px}
+
+/* lists */
+.label{font-size:12px;letter-spacing:.06em;color:var(--muted);font-weight:500;margin:24px 4px 10px}
+.list{background:var(--panel);border-radius:22px;overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer;font-size:15px}
+.row:first-child{border-top:0}
+.row .ic{width:44px;height:44px;border-radius:14px;background:var(--tile);display:grid;place-items:center;font-size:22px;flex:none}
+.row .tx{flex:1;min-width:0}
+.row .tx b{display:block;font-weight:700}
+.bar{height:5px;border-radius:3px;background:var(--tile);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.row .n{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.stat{background:var(--panel);border-radius:20px;padding:16px}
+.stat b{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+
+/* quiz */
+.meter{height:6px;background:var(--panel);border-radius:3px;margin-top:20px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);transition:width var(--dur) var(--ease)}
+.qmeta{display:flex;gap:8px;align-items:center;margin-top:16px;font-size:13px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel);color:var(--ink);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.qmeta .num{margin-left:auto;font-variant-numeric:tabular-nums}
+.star{border:0;background:none;font-size:20px;color:var(--muted);cursor:pointer;padding:0 4px;line-height:1}
+.star.on{color:#f0b429}
+.q{font-size:18px;font-weight:700;margin:14px 0 18px;letter-spacing:-.01em;text-wrap:pretty}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:14px 16px;border:1.5px solid transparent;background:var(--panel);border-radius:16px;font-size:15px;cursor:pointer}
+.opt b{color:var(--muted);flex:none}
+.opt.sel{border-color:var(--accent)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.oxrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sa{display:grid;gap:8px}.sa input,.sa textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:14px 16px;border:1.5px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text)}
+.sa textarea{min-height:150px;resize:vertical;line-height:1.55}.sa input:focus,.sa textarea:focus{outline:none;border-color:var(--accent)}
+.sa input:disabled,.sa textarea:disabled{opacity:.75}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--panel2);color:var(--accent);margin-left:6px}
+.model{white-space:pre-wrap;line-height:1.6}.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.keys span{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--panel2);color:var(--muted)}.keys span.hit{background:var(--ok-soft);color:var(--ok);font-weight:700}
+.selfg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.opt.ox{justify-content:center;align-items:center;min-height:130px;font-size:64px;font-weight:300;line-height:1;border-radius:22px}
+.opt.ox0{color:var(--accent)} .opt.ox1{color:var(--bad)}
+.exp{margin-top:14px;padding:16px;border-radius:16px;background:var(--panel);font-size:14px}
+.exp strong{display:block;margin-bottom:4px}
+.exp.okk strong{color:var(--ok)} .exp.no strong{color:var(--bad)}
+.actions{display:flex;gap:8px;margin-top:18px}
+.btn{flex:1;padding:15px;border-radius:16px;border:0;background:var(--hero);color:var(--hero-ink);font-size:15px;font-weight:700;cursor:pointer}
+.btn.ghost{background:var(--panel);color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.score{text-align:center;padding:30px 0 6px}
+.score b{font-size:56px;font-weight:800;display:block;line-height:1.1;font-variant-numeric:tabular-nums}
+.score span{color:var(--muted)}
+.wn{padding:14px 16px;border-top:1px solid var(--line)}
+.wn:first-child{border-top:0}
+.wn p{margin:6px 0 0;font-size:14px}
+.wn .a{color:var(--ok);font-size:13px;font-weight:500}
+.mini{border:0;background:var(--panel2);border-radius:10px;padding:6px 12px;font-size:13px;cursor:pointer;margin-top:8px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{padding:9px 15px;border-radius:999px;border:0;background:var(--panel);cursor:pointer;font-size:14px}
+.seg button.on{background:var(--hero);color:var(--hero-ink);font-weight:700}
+.note{font-size:12px;color:var(--muted);margin:20px 4px 0}
+
+/* shortcut editor */
+.er{display:flex;align-items:center;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+.er:first-child{border-top:0}
+.er .ic{width:44px;height:44px;border-radius:14px;background:var(--tile);display:grid;place-items:center;font-size:22px;border:1.5px dashed var(--muted);cursor:pointer;flex:none}
+.er input{flex:1;min-width:0;border:0;background:var(--panel2);border-radius:10px;padding:10px 12px;font:inherit;color:var(--ink)}
+.er .sq{border:0;background:var(--panel2);width:34px;height:38px;border-radius:10px;cursor:pointer;flex:none}
+.er .sq:disabled{opacity:.3}
+.er .del{border:0;background:var(--bad-soft);color:var(--bad);height:38px;padding:0 10px;border-radius:10px;font-weight:700;cursor:pointer;flex:none;font-size:13px}
+.er .add{border:0;background:var(--hero);color:var(--hero-ink);height:38px;padding:0 14px;border-radius:10px;font-weight:700;cursor:pointer;margin-left:auto;font-size:13px}
+.er .nm{flex:1;font-weight:700}
+.emo{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;padding:4px 14px 14px}
+.emo button{border:0;background:var(--panel2);border-radius:10px;font-size:22px;aspect-ratio:1;cursor:pointer;max-width:100%}
+.emo button.on{outline:2px solid var(--accent)}
+
+/* photo */
+.qimg{display:block;width:100%;margin:14px 0 0;padding:8px;border:0;border-radius:18px;background:#fff;cursor:zoom-in;text-align:center}
+.qimg img{display:block;max-width:100%;max-height:340px;margin:0 auto;border-radius:10px}
+.qimg span{display:block;font-size:11px;color:#8a8f99;margin-top:4px}
+.qimg.sm{width:auto;max-width:180px;padding:4px;margin:8px 0 0;border-radius:12px}
+.qimg.sm img{max-height:110px}
+.zoom{position:fixed;inset:0;z-index:50;background:rgba(10,12,16,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.zoom img{max-width:100%;max-height:85vh;background:#fff;border-radius:10px}
+.zoom p{color:#cfd3db;font-size:13px;margin:10px 0 0}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#fff}
+
+/* lesson */
+.lprog{display:flex;align-items:center;gap:12px;margin-top:18px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lprog .bar{flex:1;margin:0}
+.lno{width:32px;height:32px;border-radius:10px;background:var(--tile);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.lno.done{background:var(--ok-soft);color:var(--ok)}
+.eyebrow{margin:24px 0 6px;font-size:11px;letter-spacing:.16em;color:var(--accent);font-weight:700}
+.ltitle{margin:0 0 16px;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.38;text-wrap:balance}
+.lcards{display:grid;gap:10px}
+.lc{background:var(--panel);border-radius:18px;padding:16px 18px}
+.lc b{display:block;color:var(--accent);font-size:14px;margin-bottom:4px}
+.lc p{margin:0;font-size:15px;line-height:1.9}
+.blank{display:inline-block;min-width:3.2em;min-height:1.5em;vertical-align:-.25em;padding:0 8px;margin:0 2px;border:0;border-bottom:2px solid var(--accent);border-radius:6px 6px 0 0;background:var(--accent-soft,var(--panel2));font:inherit;font-weight:700;color:var(--accent);cursor:pointer;line-height:1.5}
+.blank.on{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.bkbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 12px;font-size:13px;color:var(--muted)}
+.bkbar .mini{margin:0}
+
+/* range */
+.sw{position:relative;width:50px;height:30px;flex:none;cursor:pointer}
+.sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sw i{position:absolute;inset:0;border-radius:15px;background:var(--tile);transition:background .15s;pointer-events:none}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.sw input:checked+i{background:var(--hero)} .sw input:checked+i::after{transform:translateX(20px)}
+.sw input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
+.units{padding:4px 14px 14px;display:grid;gap:6px;border-top:1px solid var(--line)}
+.uchk{display:flex;align-items:center;gap:10px;padding:8px 4px;cursor:pointer}
+.uchk input{width:20px;height:20px;accent-color:var(--hero);flex:none}
+.uchk span{flex:1;min-width:0;font-weight:500}
+.uchk small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+
+/* flashcards */
+.dk-top{display:flex;align-items:center;justify-content:space-between;margin-top:20px}
+.pile{display:flex;flex-direction:column;align-items:center;min-width:72px;padding:8px 10px;border-radius:14px;font-size:12px;font-weight:500}
+.pile b{font-size:22px;font-variant-numeric:tabular-nums}
+.pile.l{background:var(--bad-soft);color:var(--bad)} .pile.r{background:var(--ok-soft);color:var(--ok)}
+.dk-top .num{color:var(--muted);font-variant-numeric:tabular-nums}
+.stage{position:relative;margin-top:16px}
+.fc{position:relative;z-index:1;min-height:280px;background:var(--panel);border-radius:26px;padding:22px;display:flex;flex-direction:column;touch-action:pan-y;user-select:none;cursor:grab;border:2px solid transparent}
+.fc .term{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px}
+.fc .term b{font-size:28px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.fc .term small{color:var(--muted);font-size:13px}
+.fc .def{border-top:1px solid var(--line);padding-top:14px;font-size:15px;text-align:center}
+.fc.yes{border-color:var(--ok)} .fc.no{border-color:var(--bad)}
+.hint{position:absolute;top:18px;z-index:2;padding:4px 10px;border-radius:8px;font-weight:800;font-size:13px;opacity:0;pointer-events:none}
+.hint.l{left:18px;color:var(--bad);border:2px solid var(--bad)} .hint.r{right:18px;color:var(--ok);border:2px solid var(--ok)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.col{background:var(--panel);border-radius:20px;padding:14px;min-width:0}
+.col h4{margin:0 0 8px;font-size:14px}
+.col.l h4{color:var(--bad)} .col.r h4{color:var(--ok)}
+.col span{display:inline-block;background:var(--panel2);border-radius:8px;padding:3px 8px;font-size:12px;margin:0 4px 4px 0}
+.prof{display:flex;align-items:center;gap:14px;background:var(--panel);border-radius:24px;padding:20px;margin-top:20px}
+.prof .av{width:58px;height:58px;font-size:22px}
+.prof b{display:block;font-size:20px}
+.prof span{color:var(--muted);font-size:13px}
+
+/* tab bar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--panel);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
+.tabbar div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;white-space:nowrap;color:var(--muted);cursor:pointer;padding:4px 0}
+.tabbar svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.on{color:var(--accent);font-weight:700}
+@media (max-width:380px){.tseg button{padding:7px 7px}.top h1{font-size:25px}.ask{font-size:24px}.hcard strong{font-size:19px}}
+/* ===== 모션 통일: 모든 화면 전환·피드백·눌림은 같은 속도와 곡선을 사용 ===== */
+:root{--dur:.22s;--ease:cubic-bezier(.2,.8,.2,1)}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+#view.enter{animation:enter var(--dur) var(--ease) both}
+.exp,.selfg,#nxrow .actions,#after .actions,.sr,.keys{animation:enter var(--dur) var(--ease) both}
+.zoom{animation:fade var(--dur) var(--ease) both}
+.btn,.row,.opt,.tile,.hcard,.mini,.seg button,.ic,.star,#backBtn,#tabs button{transition:transform .12s var(--ease),background-color var(--dur) var(--ease),border-color var(--dur) var(--ease),opacity var(--dur) var(--ease)}
+.btn:active,.row:active,.opt:active,.tile:active,.hcard:active,.mini:active,.seg button:active,#backBtn:active,#tabs button:active{transform:scale(.97)}
+.btn:disabled:active,.row:disabled:active,.opt:disabled:active{transform:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== 반응형: 태블릿·대화면 ===== */
+/* 태블릿 (768px 이상) */
+@media (min-width:768px){
+  html{font-size:17px}
+  .app{max-width:680px;padding-inline:24px;padding-block:28px 120px}
+  .top h1{font-size:34px}
+  .top h1.sub{font-size:24px}
+  .ask{font-size:32px}
+  .hcard{min-height:180px;padding:26px 24px}
+  .hcard strong{font-size:25px}
+  .hcard i{font-size:44px}
+  .tiles{grid-template-columns:repeat(4,1fr);gap:26px 8px}
+  .tile .ic{width:68px;height:68px;font-size:34px;border-radius:20px}
+  .tile{font-size:15px}
+  .row{padding:16px 20px;font-size:16px}
+  .row .ic{width:50px;height:50px;font-size:25px}
+  .opt{padding:16px 20px;font-size:16px;border-radius:18px}
+  .opt.ox{min-height:150px;font-size:72px}
+  .btn{padding:17px;font-size:16px;border-radius:18px}
+  .stat b{font-size:28px}
+  .tabbar div{max-width:680px}
+  .tabbar button{font-size:12px}
+  .tabbar svg{width:28px;height:28px}
+  .panel{padding:26px 20px}
+  .back{width:44px;height:44px;font-size:22px;border-radius:14px}
+  .qcard{padding:26px 20px}
+}
+
+/* 큰 태블릿 / iPad Pro (1024px 이상) */
+@media (min-width:1024px){
+  html{font-size:18px}
+  .app{max-width:760px;padding-inline:32px}
+  .hero{gap:16px}
+  .hcard{min-height:200px;padding:30px 28px}
+  .hcard strong{font-size:27px}
+  .tiles{grid-template-columns:repeat(5,1fr)}
+  .stats{grid-template-columns:repeat(3,1fr);gap:14px}
+  .stat{padding:20px}
+  .tabbar div{max-width:760px}
+}
+</style>
+
+<div class="app">
+  <div class="top">
+    <button class="back" id="backBtn" hidden aria-label="뒤로">‹</button>
+    <h1 id="ttl">피티뱅크</h1>
+    <div class="tseg" id="tseg">
+      <button data-t="auto">자동</button><button data-t="light" aria-label="라이트">☀︎</button><button data-t="dark" aria-label="다크">☾</button>
+    </div>
+    <div class="av">손</div>
+  </div>
+  <main id="view"></main>
+</div>
+<nav class="tabbar"><div id="tabs">
+  <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg>홈</button>
+  <button data-tab="solve"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>문제풀기</button>
+  <button data-tab="wrong"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>오답노트</button>
+  <button data-tab="mock"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg>모의고사</button>
+  <button data-tab="my"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>마이피티</button>
+</div></nav>
+
+<script>
+/* ===== 문제 데이터 =====
+   형식: {id, subj, unit, q, opts:[5개], ans:정답 인덱스(0~4), exp:해설, src:출처}
+   파일을 주시면 이 배열에 문제가 추가됩니다. 아래는 예시 문제입니다. */
+const SUBJ=[
+ {full:"해부학",n:"해부학",ic:"🦴",c:"#e8a33d"},
+ {full:"생리학",n:"생리학",ic:"🧪",c:"#41a9d4"},
+ {full:"운동학",n:"운동학",ic:"📐",c:"#8b7cf0"},
+ {full:"신경계 물리치료",n:"신경계",ic:"🧠",c:"#e0679a"},
+ {full:"근골격계 물리치료",n:"근골격계",ic:"💪",c:"#f0883e"},
+ {full:"심폐 물리치료",n:"심폐",ic:"🫁",c:"#3fb886"},
+ {full:"병리학",n:"병리학",ic:"🔬",c:"#c0607e"}
+];
+const QUESTIONS=[
+ {id:"ex08",subj:"근골격계 물리치료",unit:"특수검사",q:"앞십자인대(ACL) 손상 평가에 가장 민감한 검사는?",opts:["McMurray 검사","Lachman 검사","Apley 압박검사","뒤당김 검사","Valgus 스트레스 검사"],ans:1,exp:"Lachman 검사는 무릎 20–30° 굽힘에서 정강뼈를 앞으로 당겨 ACL을 평가하며 민감도가 높다. McMurray·Apley는 반달연골 검사다.",src:"예시"},
+ {id:"ex10",subj:"근골격계 물리치료",unit:"신경포착",q:"Phalen 검사로 평가하는 질환은?",opts:["팔꿈치굴증후군","손목굴증후군","드퀘르뱅 건초염","테니스엘보","가슴문증후군"],ans:1,exp:"양 손목을 최대 굽힘 상태로 약 60초 유지해 정중신경 영역 저림이 나타나면 손목굴증후군 양성이다.",src:"예시"}
+];
+
+/* OX 문제: {id, subj, unit, type:"ox", q:진술문, ans:0(O) 또는 1(X), exp} — 파일을 주시면 여기에도 추가됩니다. 아래는 예시. */
+const OX=[
+ {id:"ox09",subj:"근골격계 물리치료",unit:"특수검사",q:"McMurray 검사는 반달연골 손상을 평가한다.",ans:0,exp:"맞다. 무릎을 굽힌 채 정강뼈를 돌리며 펴서 딸깍 소리나 통증을 확인한다."},
+ {id:"ox10",subj:"근골격계 물리치료",unit:"특수검사",q:"Finkelstein 검사 양성은 손목굴증후군을 의미한다.",ans:1,exp:"틀리다. Finkelstein 검사는 드퀘르뱅 건초염 검사다. 손목굴증후군은 Phalen·Tinel 검사로 본다."},
+].map(q=>({...q,type:"ox",opts:["O","X"]}));
+const ALLQ=()=>QUESTIONS.concat(OX);
+
+/* 키워드 카드: {id, subj, term:앞면 키워드, def:뒷면 뜻} — 파일을 주시면 여기에도 추가됩니다. 아래는 예시. */
+const KEYWORDS=[
+ {id:"k10",subj:"근골격계 물리치료",term:"Lachman 검사",def:"무릎 20–30° 굽힘에서 정강뼈 앞당김 → ACL 손상 평가, 민감도 높음"},
+ {id:"k11",subj:"근골격계 물리치료",term:"Phalen 검사",def:"손목 최대 굽힘 약 60초 유지 → 정중신경 영역 저림 시 손목굴증후군 양성"},
+];
+const LESSONS=[];
+/*@@DATA@@*/
+const SOURCES=[
+  {id:"hip",name:"Hip · 엉덩관절",sub:"근골격계 물리치료 · 09/14 강의"},
+  {id:"knee",name:"Knee · 무릎관절",sub:"근골격계 물리치료 · 09/21 강의"},
+  {id:"cv1",name:"심장혈관질환 I",sub:"심폐 물리치료 · 심호흡계물리치료및실습 3장"},
+  {id:"cv2",name:"심장혈관질환 II",sub:"심폐 물리치료 · 심호흡계물리치료및실습 3장"},
+  {id:"cv3",name:"검사와 평가 II",sub:"심폐 물리치료 · 심호흡계물리치료및실습 4장"},
+  {id:"cpop",name:"심전도 (원포인트)",sub:"심폐 물리치료 · 원포인트 심전도 사진"},
+  {id:"ns1",name:"신경계물리치료 강의(필기본)",sub:"신경계 물리치료 · 수업 필기 반영 · 중간고사 범위 p1~76 + 이후 단원"},
+  {id:"pa2",name:"병리 2장 세포손상",sub:"병리학 · 핵심 병리학"},
+  {id:"pa4",name:"병리 4장 염증·복구",sub:"병리학 · 핵심 병리학"},
+  {id:"pa5x",name:"병리 5장 감염",sub:"병리학 · 핵심 병리학 (필기 반영)"},
+  {id:"pa5",name:"병리 6장 면역",sub:"병리학 · 핵심 병리학"},
+  {id:"pa7b",name:"병리 7장 순환장애(전신)",sub:"병리학 · chapter7-2 (필기 반영)"},
+  {id:"pa7",name:"병리 7장 순환장애(국소)",sub:"병리학 · chapter7-1 (필기 반영)"},
+  {id:"jb-cv",name:"족보 · 심폐",sub:"심폐 물리치료 · 동기 복기 문제"},
+  {id:"jb-ns",name:"족보 · 신경계",sub:"신경계 물리치료 · 동기 복기 문제 (강의자료 기준)"},
+  {id:"sample",name:"예시 문제",sub:"근골격계 예시"}
+];
+const srcOf=it=>SOURCES.some(x=>x.id===it.src)?it.src:"sample";
+
+/* ===== 저장 (이 브라우저에만) ===== */
+const KEY="ptbank-v1";
+const DEFAULT_SC=["s:신경계 물리치료","s:근골격계 물리치료","s:심폐 물리치료","s:병리학","jokbo","wrong","cards","ox"].map(k=>({k}));
+let S={solved:{},wrong:[],marks:[],hist:[],day:{},kc:{},rng:{off:{},uoff:{}},lr:{},sc:DEFAULT_SC.map(x=>({...x}))};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.solved)S=Object.assign(S,s)}catch(e){}
+if(!S.pathoAdded){S.pathoAdded=1;if(!S.sc.some(x=>x.k==="s:병리학")){const i=S.sc.map(x=>x.k).lastIndexOf("s:심폐 물리치료");S.sc.splice(i>=0?i+1:S.sc.length,0,{k:"s:병리학"})}}
+if(!S.jokboAdded){S.jokboAdded=1;if(!S.sc.some(x=>x.k==="jokbo")){const ks=S.sc.map(x=>x.k),i=Math.max(ks.lastIndexOf("s:병리학"),ks.lastIndexOf("s:심폐 물리치료"));S.sc.splice(i>=0?i+1:0,0,{k:"jokbo"})}}
+if(!S.photoAdded){S.photoAdded=1;if(!S.sc.some(x=>x.k==="photo"))S.sc.push({k:"photo"})}
+if(!S.lessonAdded){S.lessonAdded=1;S.lr=S.lr||{};if(!S.sc.some(x=>x.k==="lesson"))S.sc.push({k:"lesson"})}
+if(!S.oxAdded){S.oxAdded=1;if(!S.sc.some(x=>x.k==="ox"))S.sc.push({k:"ox"})}
+// 해부학·생리학·운동학 바로가기 제거 마이그레이션
+if(!S.scClean1){S.scClean1=1;S.sc=S.sc.filter(x=>!["s:해부학","s:생리학","s:운동학"].includes(x.k))}
+try{const o=JSON.parse(localStorage.getItem("ptquiz-v1"));if(o&&o.solved&&!Object.keys(S.solved).length){S.solved=o.solved;S.wrong=o.wrong||[]}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+function record(q,ok,fromWrong){
+  S.solved[q.id]=ok;S.day[today()]=(S.day[today()]||0)+1;
+  if(!ok){if(!S.wrong.includes(q.id))S.wrong.push(q.id)}
+  else if(fromWrong){S.wrong=S.wrong.filter(x=>x!==q.id)}
+  save();
+}
+function addHist(name,subj,score,total,mode){S.hist.unshift({t:Date.now(),name,subj,score,total,mode});S.hist=S.hist.slice(0,30);save()}
+
+/* ===== 테마 ===== */
+let theme="auto";try{theme=localStorage.getItem("ptbank-theme")||"auto"}catch(e){}
+const tseg=document.getElementById("tseg");
+function applyTheme(){
+  const r=document.documentElement;
+  if(theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",theme);
+  tseg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.t===theme));
+}
+tseg.onclick=e=>{const b=e.target.closest("button");if(!b)return;theme=b.dataset.t;try{localStorage.setItem("ptbank-theme",theme)}catch(e){}applyTheme()};
+applyTheme();
+
+/* ===== 공통 ===== */
+const V=document.getElementById("view"),ttl=document.getElementById("ttl"),backBtn=document.getElementById("backBtn"),tabs=document.getElementById("tabs");
+const L=["①","②","③","④","⑤"];
+const isOX=q=>q.type==="ox";
+const qImg=(q,small)=>q.img?`<button class="qimg${small?" sm":""}" data-zoom="${q.img}" aria-label="사진 크게 보기"><img src="${q.img}" alt="문제 사진" loading="lazy"><span>${small?"":"탭해서 크게 보기"}</span></button>`:"";
+document.addEventListener("click",e=>{const z=e.target.closest("[data-zoom]");if(!z)return;
+  const o=document.createElement("div");o.className="zoom";o.innerHTML=`<img src="${z.dataset.zoom}" alt="문제 사진 크게 보기"><p>닫으려면 아무 곳이나 탭</p>`;
+  o.onclick=()=>o.remove();document.body.appendChild(o)});
+const isSA=q=>q.type==="short",isES=q=>q.type==="essay",isTyped=q=>isSA(q)||isES(q);
+const nrm=t=>String(t||"").toLowerCase().replace(/[\s()\[\]{}.,·•\-–—~\/:;'"%→>＞<+&!?²⁺⁻]/g,"");
+/* 주관식 채점: 정답 후보 중 하나라도 맞으면 정답. 쉼표로 나뉜 후보는 모든 항목이 들어가야 정답 */
+function gradeSA(q,txt){const u=nrm(txt);if(!u)return false;
+  return q.ans.some(alt=>{const parts=String(alt).split(",").map(x=>x.trim()).filter(Boolean),multi=parts.length>1;
+    return parts.every(pt=>[pt,pt.replace(/\(.*?\)/g,""),...(pt.match(/\(([^)]*)\)/g)||[]).map(x=>x.slice(1,-1))].some(f=>{f=nrm(f);return f&&(u===f||((f.length>=3||multi)&&u.includes(f)))}))})}
+const keyHits=(q,txt)=>{const u=nrm(txt);return (q.keys||[]).map(k=>({k,hit:!!u&&u.includes(nrm(k))}))};
+const ansTxt=(q,k=q.ans)=>isSA(q)?esc(q.model):isES(q)?"모범답안 참고":isOX(q)?q.opts[k]:L[k]+" "+esc(q.opts[k]);
+const pickTxt=(q,k)=>isTyped(q)?esc(k||""):isOX(q)?q.opts[k]:L[k];
+const typeTag=q=>isSA(q)?`<span class="tag">주관식</span>`:isES(q)?`<span class="tag">서술형</span>`:"";
+function optsHtml(q,sel){
+  if(isSA(q))return `<div class="sa"><input id="sain" type="text" autocomplete="off" placeholder="정답을 입력하세요" value="${esc(sel||"")}"></div>`;
+  if(isES(q))return `<div class="sa"><textarea id="sain" placeholder="답안을 서술해 보세요 (키워드 위주로)">${esc(sel||"")}</textarea></div>`;
+  if(isOX(q))return `<div class="oxrow">${["O","X"].map((t,k)=>`<button class="opt ox ox${k} ${sel===k?"sel":""}" data-k="${k}" aria-label="${k?"틀리다":"맞다"}">${t==="O"?"○":"✕"}</button>`).join("")}</div>`;
+  return `<div class="opts">${q.opts.map((t,k)=>`<button class="opt ${sel===k?"sel":""}" data-k="${k}"><b>${L[k]}</b><span>${esc(t)}</span></button>`).join("")}</div>`;
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+/* 바로가기와 연동: 과목 이름·아이콘·순서·표시 여부는 홈 바로가기 설정을 따름 */
+function info(full){
+  const b=SUBJ.find(s=>s.full===full);if(!b)return {full,n:full,ic:"📚",c:"var(--accent)"};
+  const x=(S.sc||[]).find(x=>x.k==="s:"+full);
+  return {...b,n:(x&&x.label)||b.n,ic:(x&&x.ic)||b.ic};
+}
+function subjList(){
+  const l=(S.sc||[]).filter(x=>x.k.startsWith("s:")&&SUBJ.some(s=>"s:"+s.full===x.k)).map(x=>info(x.k.slice(2)));
+  return l.length?l:SUBJ.map(s=>info(s.full));
+}
+const inList=full=>subjList().some(s=>s.full===full);
+/* 학습 범위: 마이피티 > 학습 범위에서 자료·단원을 켜고 끔 */
+const inRange=it=>{const r=S.rng||{off:{},uoff:{}},s=srcOf(it);return !r.off[s]&&!(it.unit&&r.uoff[s+"|"+it.unit])};
+const act=it=>inList(it.subj)&&inRange(it);
+const qOf=full=>full==="*"?QUESTIONS.filter(act):QUESTIONS.filter(q=>q.subj===full&&inRange(q));
+const oxOf=full=>full==="*"?OX.filter(act):OX.filter(q=>q.subj===full&&inRange(q));
+const phOf=full=>qOf(full).filter(q=>q.img);
+const isJb=q=>/^jb-/.test(q.src||"");
+const jbOf=full=>ALLQ().filter(q=>isJb(q)&&(full==="*"?act(q):q.subj===full&&inRange(q)));
+const kAll=()=>KEYWORDS.filter(act);
+const wrongQs=()=>S.wrong.map(id=>ALLQ().find(q=>q.id===id)).filter(q=>q&&act(q));
+const markQs=()=>S.marks.map(id=>ALLQ().find(q=>q.id===id)).filter(q=>q&&act(q));
+const srcName=it=>{const s=SOURCES.find(x=>x.id===srcOf(it));return s&&s.id!=="sample"?s.name.split(" ·")[0]+" · ":""};
+const chip=full=>{const s=info(full);return `<span class="chip"><span class="dot" style="background:${s.c}"></span>${esc(s.n)}</span>`};
+const md=t=>{const d=new Date(t);return String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0")};
+let back=null;backBtn.onclick=()=>back&&back();
+function setTop(title,b,tab){
+  ttl.textContent=title||"피티뱅크";ttl.className=title?"sub":"";
+  back=b||null;backBtn.hidden=!b;
+  V.classList.remove("enter");void V.offsetWidth;V.classList.add("enter");
+  tabs.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.tab===tab));
+  window.scrollTo(0,0);
+}
+tabs.onclick=e=>{const b=e.target.closest("button");if(!b)return;({home,solve:subjects,wrong:wrongNote,mock:mockSetup,my:mypt})[b.dataset.tab]()};
+
+/* ===== 바로가기 ===== */
+const CATALOG={};
+const kOf=full=>KEYWORDS.filter(k=>k.subj===full&&inRange(k));
+SUBJ.forEach(s=>CATALOG["s:"+s.full]={ic:s.ic,label:s.n,desc:s.full+" 문제 + 키워드 카드",run:()=>subjHub(s.full),
+  badge:()=>kOf(s.full).filter(k=>S.kc[k.id]===0).length+qOf(s.full).filter(q=>S.wrong.includes(q.id)).length});
+SUBJ.forEach(s=>CATALOG["k:"+s.full]={ic:"🃏",get label(){return info(s.full).n+"카드"},desc:s.full+" 키워드 카드만 바로 학습",run:()=>{cardSubj=s.full;cards()},
+  badge:()=>kOf(s.full).filter(k=>S.kc[k.id]===0).length});
+Object.assign(CATALOG,{
+  cards:{ic:"🃏",label:"키워드카드",desc:"외운 건 오른쪽, 못 외운 건 왼쪽",run:()=>cards(),badge:()=>kAll().filter(k=>S.kc[k.id]===0).length},
+  wrong:{ic:"📝",label:"오답노트",desc:"틀린 문제 다시 풀기",run:()=>wrongNote(),badge:()=>wrongQs().length},
+  marks:{ic:"⭐",label:"북마크",desc:"★ 표시한 문제",run:()=>marks(),badge:()=>markQs().length},
+  jokbo:{ic:"📜",label:"족보",desc:"동기들이 복기한 시험 문제",run:()=>jokboHome(),badge:()=>jbOf("*").filter(q=>S.wrong.includes(q.id)).length},
+  photo:{ic:"🖼️",label:"사진문제",desc:"강의자료 그림·슬라이드 빈칸 문제",run:()=>photoHome()},
+  ox:{ic:"⭕",label:"OX퀴즈",desc:"맞다/틀리다로 빠르게 확인",run:()=>oxHome(),badge:()=>oxOf("*").filter(q=>S.wrong.includes(q.id)).length},
+  lesson:{ic:"💡",label:"원포인트",desc:"주차별 핵심 정리 레슨",run:()=>lessonHome(),badge:()=>LESSONS.filter(l=>inList(l.subj)&&!S.lr[l.id]).length},
+  mock:{ic:"🎓",label:"모의고사",desc:"랜덤 출제 후 한 번에 채점",run:()=>mockSetup()},
+  all:{ic:"📚",label:"전체문제",desc:"전 과목 이어서 풀기",run:()=>startSubj("*",home)}
+});
+const EMOJI=["🦴","🧪","📐","🧠","💪","🫁","📝","⭐","🃏","🎓","📊","📚","🩺","🦵","🦶","✋","🫀","🏃","⚡","🔥","💡","📖","🧬","🏋️"];
+const scIc=x=>x.ic||CATALOG[x.k].ic, scLb=x=>x.label||CATALOG[x.k].label;
+
+/* ===== 홈 ===== */
+let recentMode="recent";
+function home(){
+  setTop(null,null,"home");
+  const all=qOf("*"),td=S.day[today()]||0,left=all.filter(q=>!(q.id in S.solved));
+  const sc=S.sc.filter(x=>CATALOG[x.k]);
+  const tiles=sc.length?sc.map((x,i)=>{const c=CATALOG[x.k],n=c.badge?c.badge():0;
+      return `<button class="tile" data-sc="${i}"><span class="ic">${scIc(x)}${n?`<span class="bd">${n}</span>`:""}</span>${esc(scLb(x))}</button>`}).join("")
+    :`<button class="tile" data-go="editsc" style="grid-column:1/-1;color:var(--muted);font-weight:500">바로가기가 없어요 · 눌러서 추가하기</button>`;
+  V.innerHTML=`
+  <p class="greet">오늘도 수고했어요 · 오늘 ${td}문항 · 전체 ${all.length}문항</p>
+  <h2 class="ask">무엇을 공부할까요?</h2>
+  <label class="search"><span aria-hidden="true">🔍</span><input id="sq" type="search" placeholder="개념 · 키워드로 문제 찾기" autocomplete="off"></label>
+  <div id="sr"></div>
+  <div class="hero">
+    <button class="hcard blue" data-go="continue"><strong>문제 풀기</strong><span>${left.length?`안 푼 문제 ${left.length}개 이어서`:"전 과목 다시 풀기"}</span><i>📘</i></button>
+    <button class="hcard" data-go="mock"><strong>모의고사</strong><span>랜덤 10문항부터</span><i>🎓</i></button>
+  </div>
+  <div class="panel tiles">${tiles}</div>
+  <section class="panel">
+    <div class="sec-h"><h3>최근 학습</h3><div class="seg2"><button data-rm="recent" class="${recentMode==="recent"?"on":""}">최근순</button><button data-rm="subj" class="${recentMode==="subj"?"on":""}">과목별</button></div></div>
+    <div class="strip">${recentCards()}</div>
+  </section>`;
+  V.querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>CATALOG[sc[+b.dataset.sc].k].run());
+  V.querySelectorAll("[data-subj]").forEach(b=>b.onclick=()=>startSubj(b.dataset.subj,home));
+  V.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{recentMode=b.dataset.rm;home()});
+  V.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{
+    const g=b.dataset.go;
+    if(g==="continue")practice(left.length?left:all,"문제 풀기",home,{subj:"*"});
+    else if(g==="mock")mockSetup();else if(g==="editsc")editSC();
+  });
+  V.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{const h=S.hist[+b.dataset.h];h.mode==="모의고사"?mockSetup():startSubj(h.subj,home)});
+  const sq=document.getElementById("sq"),sr=document.getElementById("sr");
+  sq.oninput=()=>{
+    const k=sq.value.trim().toLowerCase();
+    if(!k){sr.innerHTML="";return}
+    const hit=ALLQ().filter(act).filter(q=>[q.q,q.unit,q.subj,q.exp,q.model||"",...q.opts].join(" ").toLowerCase().includes(k)).slice(0,8);
+    sr.innerHTML=`<div class="sr">${hit.length?hit.map(q=>`<button data-id="${q.id}">${esc(q.q)}<small>${esc(info(q.subj).n)} · ${esc(q.unit)}</small></button>`).join(""):`<button disabled>‘${esc(sq.value)}’에 맞는 문제가 없어요</button>`}</div>`;
+    sr.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>practice([ALLQ().find(q=>q.id===b.dataset.id)],"검색한 문제",home,{noHist:true}));
+  };
+}
+function recentCards(){
+  if(recentMode==="recent"){
+    if(!S.hist.length)return `<div class="empty">아직 학습 기록이 없어요.<br>문제 풀기로 시작해보세요.</div>`;
+    return S.hist.slice(0,8).map((h,k)=>{const s=h.subj==="*"?{c:"var(--accent)",n:"전 과목"}:info(h.subj);const pct=Math.round(h.score/h.total*100);
+      return `<button class="rc" data-h="${k}"><div class="h"><b>${esc(h.name)}</b><em>${md(h.t)}</em></div><div class="m"><span class="dot" style="background:${s.c}"></span>${esc(h.mode)} · ${pct}%</div><div class="pill">${h.score} / ${h.total} 정답</div></button>`}).join("");
+  }
+  return subjList().filter(s=>qOf(s.full).length).map(s=>{
+    const qs=qOf(s.full),done=qs.filter(q=>q.id in S.solved),cor=done.filter(q=>S.solved[q.id]).length;
+    return `<button class="rc" data-subj="${esc(s.full)}"><div class="h"><b>${esc(s.n)}</b><em>${done.length}/${qs.length}</em></div><div class="m"><span class="dot" style="background:${s.c}"></span>정답률 ${done.length?Math.round(cor/done.length*100)+"%":"–"}</div><div class="pill">${done.length<qs.length?"이어서 풀기":"다시 풀기"}</div></button>`}).join("");
+}
+function startSubj(full,ret,caseFilter){
+  let qs=qOf(full);if(!qs.length)return;
+  if(caseFilter==="case")qs=qs.filter(q=>q.type==="case");
+  else if(caseFilter==="normal")qs=qs.filter(q=>q.type!=="case"&&!isES(q)&&!isSA(q));
+  if(!qs.length)return;
+  const left=qs.filter(q=>!(q.id in S.solved));
+  const label=caseFilter==="case"?"케이스 시나리오":caseFilter==="normal"?"일반 객관식":(full==="*"?"전체 과목":info(full).n);
+  practice(left.length?left:qs,label,ret,{subj:full});
+}
+
+/* ===== 문제풀기 탭 ===== */
+function subjects(){
+  setTop("문제 풀기",home,"solve");
+  const row=(full,ic,name)=>{const qs=qOf(full),d=qs.filter(q=>q.id in S.solved).length;
+    return `<button class="row" data-s="${esc(full)}" ${qs.length?"":"disabled"}><span class="ic">${ic}</span><span class="tx"><b>${esc(name)}</b><span class="bar"><i style="width:${qs.length?d/qs.length*100:0}%"></i></span></span><span class="n">${d}/${qs.length}</span></button>`};
+  V.innerHTML=`<div class="label">과목 선택</div><div class="list">${row("*","📚","전체 과목")}<button class="row" id="phr"><span class="ic">🖼️</span><span class="tx"><b>사진 문제</b><span style="font-size:13px;color:var(--muted)">${phOf("*").length}문항 · 그림·슬라이드 빈칸</span></span><span class="n">›</span></button><button class="row" id="oxr"><span class="ic">⭕</span><span class="tx"><b>OX 퀴즈</b><span style="font-size:13px;color:var(--muted)">${oxOf("*").length}문항 · 맞다/틀리다</span></span><span class="n">›</span></button>${subjList().map(s=>row(s.full,s.ic,s.n)).join("")}</div>
+  <p class="note">안 푼 문제부터 나오고, 다 풀었으면 처음부터 다시 나옵니다.</p>`;
+  V.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>startSubj(b.dataset.s,subjects));
+  document.getElementById("oxr").onclick=()=>oxHome(subjects);
+  document.getElementById("phr").onclick=()=>photoHome(subjects);
+}
+
+/* ===== 즉시 채점 풀이 ===== */
+function practice(list,name,ret,o={}){
+  let i=0,score=0;
+  const render=()=>{
+    const q=list[i];setTop(name,ret,o.tab||"solve");
+    V.innerHTML=`<div class="meter"><i style="width:${i/list.length*100}%"></i></div>
+    <div class="qmeta">${chip(q.subj)}<span>${srcName(q)}${esc(q.unit)}${q.jno?" · "+q.jno+"번":""}</span><span class="num">${i+1} / ${list.length}</span><button class="star ${S.marks.includes(q.id)?"on":""}" id="star" aria-label="북마크">★</button></div>
+    ${qImg(q)}<div class="q">${esc(q.q)}${typeTag(q)}</div>
+    ${optsHtml(q,null)}
+    ${!isTyped(q)?`<div class="actions" id="chkrow"><button class="btn ghost" id="peek">정답 바로 보기</button></div>`:""}
+    ${isTyped(q)?`<div class="actions" id="chkrow"><button class="btn" id="chk">${isES(q)?"모범답안 보기":"채점하기"}</button></div>`:""}
+    <div id="after"></div>`;
+    bindStar(q);
+    if(!isTyped(q)){
+      V.querySelectorAll(".opt").forEach(b=>b.onclick=()=>grade(+b.dataset.k));
+      document.getElementById("peek").onclick=()=>grade(-1);
+    }
+    if(isTyped(q)){const inp=document.getElementById("sain");
+      document.getElementById("chk").onclick=()=>isES(q)?essayShow(inp.value):saGrade(inp.value);
+      if(isSA(q))inp.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();saGrade(inp.value)}};
+      setTimeout(()=>inp.focus(),30);}
+  };
+  const nextBtn=(last)=>{const nx=document.getElementById("nx");
+    nx.onclick=()=>{
+      if(!last){i++;render();return}
+      if(!o.noHist)addHist(name,o.subj||list[0].subj,score,list.length,o.mode||"과목별 풀이");
+      result(score,list.length,ret,()=>practice(list,name,ret,o));
+    };nx.focus()};
+  const saGrade=txt=>{
+    const q=list[i],ok=gradeSA(q,txt),last=i===list.length-1;
+    document.getElementById("sain").disabled=true;document.getElementById("chkrow").remove();
+    record(q,ok,o.fromWrong);if(ok)score++;
+    document.getElementById("after").innerHTML=`<div class="exp ${ok?"okk":"no"}"><strong>${ok?"정답이에요":"오답 · 정답은 "+esc(q.model)}</strong>${esc(q.exp||"")}</div>
+    <div class="actions">${ok?"":`<button class="btn ghost" id="ovr">맞게 썼어요 · 정답 처리</button>`}<button class="btn" id="nx">${last?"결과 보기":"다음 문제"}</button></div>`;
+    const ov=document.getElementById("ovr");if(ov)ov.onclick=()=>{record(q,true,true);score++;ov.remove();const e=V.querySelector(".exp");e.className="exp okk";e.querySelector("strong").textContent="정답 처리했어요 · 모범답안 "+q.model};
+    nextBtn(last);
+  };
+  const essayShow=txt=>{
+    const q=list[i],last=i===list.length-1,hs=keyHits(q,txt),hit=hs.filter(x=>x.hit).length;
+    document.getElementById("sain").disabled=true;document.getElementById("chkrow").remove();
+    document.getElementById("after").innerHTML=`<div class="exp"><strong>모범답안</strong><div class="model">${esc(q.model)}</div>
+    ${hs.length?`<div class="keys">${hs.map(x=>`<span class="${x.hit?"hit":""}">${x.hit?"✓ ":""}${esc(x.k)}</span>`).join("")}</div><p style="margin:8px 0 0;color:var(--muted);font-size:13px">핵심 키워드 ${hit} / ${hs.length}개 포함</p>`:""}</div>
+    <p class="note" style="margin-top:10px">모범답안과 비교해서 스스로 채점하세요.</p>
+    <div class="selfg"><button class="btn ghost" id="sx">✕ 부족해요</button><button class="btn" id="so">○ 맞았어요</button></div><div id="nxrow"></div>`;
+    const fin=ok=>{record(q,ok,o.fromWrong);if(ok)score++;V.querySelector(".selfg").remove();
+      document.getElementById("nxrow").innerHTML=`<div class="actions"><button class="btn" id="nx">${last?"결과 보기":"다음 문제"}</button></div>`;nextBtn(last)};
+    document.getElementById("so").onclick=()=>fin(true);document.getElementById("sx").onclick=()=>fin(false);
+  };
+  const grade=k=>{
+    const q=list[i],ok=k===q.ans;
+    V.querySelectorAll(".opt").forEach((b,j)=>{
+      b.disabled=true;
+      b.classList.remove("sel");
+      if(j===q.ans)b.classList.add("right");
+      else if(j===k)b.classList.add("wrong");
+    });
+    const chkrow=document.getElementById("chkrow");if(chkrow)chkrow.remove();
+    record(q,ok,o.fromWrong);if(ok)score++;
+    const last=i===list.length-1;
+    document.getElementById("after").innerHTML=`<div class="exp ${ok?"okk":"no"}"><strong>${ok?"정답이에요 ✓":(k<0?"정답은 ":"오답 · 정답은 ")+pickTxt(q,q.ans)}</strong>${esc(q.exp)}</div>
+    <div class="actions"><button class="btn" id="nx">${last?"결과 보기":"다음 문제"}</button></div>`;
+    const nx=document.getElementById("nx");
+    nx.onclick=()=>{
+      if(!last){i++;render();return}
+      if(!o.noHist)addHist(name,o.subj||list[0].subj,score,list.length,o.mode||"과목별 풀이");
+      result(score,list.length,ret,()=>practice(list,name,ret,o));
+    };
+    nx.focus();
+  };
+  render();
+}
+function bindStar(q){
+  const st=document.getElementById("star");
+  st.onclick=()=>{if(S.marks.includes(q.id))S.marks=S.marks.filter(x=>x!==q.id);else S.marks.push(q.id);save();st.classList.toggle("on")};
+}
+
+/* ===== 오답 노트 / 북마크 ===== */
+function qList(qs,removeLabel,onRemove){
+  return `<div class="list">${qs.map(q=>`<div class="wn"><div class="qmeta" style="margin:0">${chip(q.subj)}<span>${srcName(q)}${esc(q.unit)}${q.jno?" · "+q.jno+"번":""}</span></div>${qImg(q,1)}<p>${esc(q.q)}</p>${isES(q)?`<p class="a model" style="font-size:13px">${esc(q.model)}</p>`:`<p class="a">정답 ${ansTxt(q)}</p>`}<button class="mini" data-rm="${q.id}">${removeLabel}</button></div>`).join("")}</div>`;
+}
+function wrongNote(){
+  setTop("오답노트",home,"wrong");
+  const qs=wrongQs();
+  if(!qs.length){V.innerHTML=`<div class="label">틀린 문제</div><div class="empty">아직 틀린 문제가 없어요.<br>문제를 풀다 틀리면 여기에 모입니다.</div>`;return}
+  V.innerHTML=`<div class="actions"><button class="btn" id="redo">오답만 다시 풀기 (${qs.length})</button></div>
+  <div class="label">틀린 문제 ${qs.length}개 · 다시 풀어서 맞히면 자동으로 빠져요</div>${qList(qs,"외웠어요 · 빼기")}`;
+  document.getElementById("redo").onclick=()=>practice(shuffle(qs),"오답 다시 풀기",wrongNote,{fromWrong:true,subj:"*",mode:"오답 복습",tab:"wrong"});
+  V.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{S.wrong=S.wrong.filter(x=>x!==b.dataset.rm);save();wrongNote()});
+}
+function marks(){
+  setTop("북마크",home,"home");
+  const qs=markQs();
+  if(!qs.length){V.innerHTML=`<div class="label">북마크한 문제</div><div class="empty">문제 화면에서 ★를 누르면<br>여기에 모아둘 수 있어요.</div>`;return}
+  V.innerHTML=`<div class="actions"><button class="btn" id="redo">북마크 문제 풀기 (${qs.length})</button></div>
+  <div class="label">북마크한 문제 ${qs.length}개</div>${qList(qs,"북마크 해제")}`;
+  document.getElementById("redo").onclick=()=>practice(shuffle(qs),"북마크 풀기",marks,{subj:"*",mode:"북마크"});
+  V.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{S.marks=S.marks.filter(x=>x!==b.dataset.rm);save();marks()});
+}
+
+/* ===== 모의고사 ===== */
+let mockN=10,mockSubj="*";
+function mockSetup(){
+  setTop("모의고사",home,"mock");
+  if(mockSubj!=="*"&&!inList(mockSubj))mockSubj="*";
+  const pool=qOf(mockSubj).filter(q=>!isES(q)),max=pool.length;
+  let ns=[10,20,40,80].filter(n=>n<max);ns.push(max);ns=[...new Set(ns)];
+  if(!ns.includes(mockN))mockN=ns[0];
+  V.innerHTML=`<div class="label">범위</div>
+  <div class="seg" id="sg"><button data-v="*" class="${mockSubj==="*"?"on":""}">전 과목</button>${subjList().filter(s=>qOf(s.full).filter(q=>!isES(q)).length).map(s=>`<button data-v="${esc(s.full)}" class="${mockSubj===s.full?"on":""}">${s.ic} ${esc(s.n)}</button>`).join("")}</div>
+  <div class="label">문항 수</div>
+  <div class="seg" id="sn">${ns.map(n=>`<button data-v="${n}" class="${n===mockN?"on":""}">${n===max?"전체 ":""}${n}문항</button>`).join("")}</div>
+  <div class="actions" style="margin-top:28px"><button class="btn" id="go">시작하기</button></div>
+  <p class="note">모의고사는 끝까지 푼 뒤 한 번에 채점합니다. 서술형은 모의고사에서 빠지고 주관식은 입력해서 풀어요.</p>`;
+  document.querySelectorAll("#sg button").forEach(b=>b.onclick=()=>{mockSubj=b.dataset.v;mockSetup()});
+  document.querySelectorAll("#sn button").forEach(b=>b.onclick=()=>{mockN=+b.dataset.v;mockSetup()});
+  document.getElementById("go").onclick=()=>{if(pool.length)mock(shuffle(pool).slice(0,mockN))};
+}
+function mock(list){
+  const picks=Array(list.length).fill(null);let i=0;
+  const render=()=>{
+    const q=list[i];setTop("모의고사",mockSetup,"mock");
+    const answered=picks.filter(p=>p!==null&&p!=="").length,last=i===list.length-1;
+    V.innerHTML=`<div class="meter"><i style="width:${answered/list.length*100}%"></i></div>
+    <div class="qmeta">${chip(q.subj)}<span>${srcName(q)}${esc(q.unit)}${q.jno?" · "+q.jno+"번":""}</span><span class="num">${i+1} / ${list.length}</span><button class="star ${S.marks.includes(q.id)?"on":""}" id="star" aria-label="북마크">★</button></div>
+    ${qImg(q)}<div class="q">${esc(q.q)}${typeTag(q)}</div>
+    ${optsHtml(q,picks[i])}
+    <div class="actions"><button class="btn ghost" id="pv" ${i?"":"disabled"}>이전</button>${last?`<button class="btn" id="sb">제출하고 채점 (${answered}/${list.length})</button>`:`<button class="btn" id="nx">다음</button>`}</div>`;
+    bindStar(q);
+    V.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{picks[i]=+b.dataset.k;if(!last)i++;render()});
+    const inp=document.getElementById("sain");if(inp){inp.oninput=()=>{picks[i]=inp.value};inp.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing&&!last){e.preventDefault();picks[i]=inp.value;i++;render()}}}
+    document.getElementById("pv").onclick=()=>{i--;render()};
+    if(last)document.getElementById("sb").onclick=submit;else document.getElementById("nx").onclick=()=>{i++;render()};
+  };
+  const submit=()=>{
+    let score=0;list.forEach((q,k)=>{const ok=isSA(q)?gradeSA(q,picks[k]):picks[k]===q.ans;if(ok)score++;record(q,ok)});
+    addHist("모의고사",mockSubj,score,list.length,"모의고사");
+    result(score,list.length,mockSetup,()=>mock(shuffle(list)),list,picks);
+  };
+  render();
+}
+
+/* ===== 결과 ===== */
+function result(score,total,ret,again,list,picks){
+  setTop("결과",ret,null);
+  const pct=Math.round(score/total*100);
+  let review="";
+  if(list)review=`<div class="label">문항별 채점</div><div class="list">${list.map((q,k)=>{const ok=isSA(q)?gradeSA(q,picks[k]):picks[k]===q.ans;
+    return `<div class="wn"><div class="qmeta" style="margin:0"><span class="chip" style="color:${ok?"var(--ok)":"var(--bad)"}">${ok?"정답":"오답"}</span>${chip(q.subj)}<span class="num">${k+1}</span></div>${qImg(q,1)}<p>${esc(q.q)}</p>${ok?"":`<p class="a">정답 ${ansTxt(q)}${picks[k]!==null&&picks[k]!==""?` · 내 답 ${pickTxt(q,picks[k])}`:" · 미응답"}</p><p style="color:var(--muted);font-size:13px">${esc(q.exp)}</p>`}</div>`}).join("")}</div>`;
+  V.innerHTML=`<div class="score"><b>${score}<span style="font-size:24px"> / ${total}</span></b><span>정답률 ${pct}% · ${pct>=60?"합격선(60%) 이상":"합격선(60%) 미만"}</span></div>
+  <div class="actions"><button class="btn ghost" id="hm">홈으로</button><button class="btn" id="ag">다시 풀기</button></div>${review}`;
+  document.getElementById("hm").onclick=home;document.getElementById("ag").onclick=again;
+}
+
+/* ===== 사진 문제 ===== */
+let phSubj="*";
+function photoHome(ret){
+  const r=typeof ret==="function"?ret:home;
+  setTop("사진 문제",r,"solve");
+  if(phSubj!=="*"&&!inList(phSubj))phSubj="*";
+  const pool=phOf(phSubj),todo=pool.filter(q=>!(q.id in S.solved)),wr=pool.filter(q=>S.wrong.includes(q.id));
+  const units=[...new Set(pool.map(q=>srcName(q)+q.unit))];
+  V.innerHTML=`<div class="label">범위</div>
+  <div class="seg" id="ps"><button data-v="*" class="${phSubj==="*"?"on":""}">전 과목</button>${subjList().filter(s=>phOf(s.full).length).map(s=>`<button data-v="${esc(s.full)}" class="${phSubj===s.full?"on":""}">${s.ic} ${esc(s.n)}</button>`).join("")}</div>
+  <div class="stats"><div class="stat"><b>${pool.length}</b><span>사진 문항</span></div><div class="stat"><b>${todo.length}</b><span>안 푼 문항</span></div><div class="stat"><b>${wr.length}</b><span>틀린 사진</span></div></div>
+  <div class="actions" style="margin-top:20px"><button class="btn" id="p1" ${pool.length?"":"disabled"}>${todo.length?`안 푼 사진 문제 ${todo.length}개 풀기`:`전체 ${pool.length}문항 다시 풀기`}</button></div>
+  <div class="actions" style="margin-top:8px"><button class="btn ghost" id="p2" ${wr.length?"":"disabled"}>틀린 것만 (${wr.length})</button><button class="btn ghost" id="p3" ${pool.length?"":"disabled"}>랜덤 전체 (${pool.length})</button></div>
+  ${pool.length?`<div class="label">미리보기</div><div class="thumbs">${pool.slice(0,12).map(q=>`<img src="${q.img}" alt="" loading="lazy">`).join("")}</div>`:`<div class="empty" style="margin-top:16px">이 범위에는 사진 문제가 없어요.</div>`}
+  <p class="note">강의자료의 그림과, 빈칸이 뚫린 슬라이드로 만든 문제예요. 사진을 탭하면 크게 볼 수 있어요.</p>`;
+  const me=()=>photoHome(r);
+  document.querySelectorAll("#ps button").forEach(b=>b.onclick=()=>{phSubj=b.dataset.v;me()});
+  const nm=phSubj==="*"?"사진 문제":info(phSubj).n+" 사진";
+  document.getElementById("p1").onclick=()=>practice(shuffle(todo.length?todo:pool),nm,me,{subj:phSubj,mode:"사진 문제"});
+  document.getElementById("p2").onclick=()=>practice(shuffle(wr),nm+" 오답",me,{subj:phSubj,mode:"사진 오답",fromWrong:true});
+  document.getElementById("p3").onclick=()=>practice(shuffle(pool),nm,me,{subj:phSubj,mode:"사진 문제"});
+}
+
+/* ===== 족보 ===== */
+let jbSubj="*";
+function jokboHome(ret){
+  const r=typeof ret==="function"?ret:home;
+  setTop("족보",r,"solve");
+  if(jbSubj!=="*"&&!inList(jbSubj))jbSubj="*";
+  const pool=jbOf(jbSubj),todo=pool.filter(q=>!(q.id in S.solved)),wr=pool.filter(q=>S.wrong.includes(q.id));
+  const ord=l=>l.slice().sort((a,b)=>a.subj.localeCompare(b.subj)||a.unit.localeCompare(b.unit)||a.jno-b.jno);
+  const units=[...new Set(ord(pool).map(q=>q.subj+"|"+q.unit))];
+  const subs=subjList().filter(s=>jbOf(s.full).length);
+  V.innerHTML=`<div class="label">범위</div>
+  <div class="seg" id="js"><button data-v="*" class="${jbSubj==="*"?"on":""}">전 과목</button>${subs.map(s=>`<button data-v="${esc(s.full)}" class="${jbSubj===s.full?"on":""}">${s.ic} ${esc(s.n)}</button>`).join("")}</div>
+  <div class="stats"><div class="stat"><b>${pool.length}</b><span>족보 문항</span></div><div class="stat"><b>${todo.length}</b><span>안 푼 문항</span></div><div class="stat"><b>${wr.length}</b><span>틀린 족보</span></div></div>
+  <div class="actions" style="margin-top:20px"><button class="btn" id="j1" ${pool.length?"":"disabled"}>${todo.length?`안 푼 족보 ${todo.length}문항 풀기`:`전체 ${pool.length}문항 다시 풀기`}</button></div>
+  <div class="actions" style="margin-top:8px"><button class="btn ghost" id="j2" ${wr.length?"":"disabled"}>틀린 것만 (${wr.length})</button><button class="btn ghost" id="j3" ${pool.length?"":"disabled"}>랜덤 전체 (${pool.length})</button></div>
+  ${units.length?`<div class="label">시험지별 · 번호순</div><div class="list">${units.map((u,i)=>{const [sj,un]=u.split("|"),qs=pool.filter(q=>q.subj===sj&&q.unit===un),d=qs.filter(q=>q.id in S.solved).length;return `<button class="row" data-u="${i}"><span class="ic">${info(sj).ic}</span><span class="tx"><b>${esc(un)}</b><span style="font-size:13px;color:var(--muted)">${qs.length}문항 · 푼 것 ${d}</span></span><span class="n">›</span></button>`}).join("")}</div>`:`<div class="empty" style="margin-top:16px">이 범위에는 족보 문제가 없어요.</div>`}
+  <p class="note">동기들이 복기한 시험 문제를 시험 번호 그대로 다시 만든 문제예요. 정답은 강의자료 기준이고, 강의자료에 없는 내용은 해설에 '일반 교과서 기준'이라고 표시했어요.</p>`;
+  const me=()=>jokboHome(r);
+  document.querySelectorAll("#js button").forEach(b=>b.onclick=()=>{jbSubj=b.dataset.v;me()});
+  const nm=jbSubj==="*"?"족보":info(jbSubj).n+" 족보";
+  document.getElementById("j1").onclick=()=>practice(ord(todo.length?todo:pool),nm,me,{subj:jbSubj,mode:"족보"});
+  document.getElementById("j2").onclick=()=>practice(ord(wr),nm+" 오답",me,{subj:jbSubj,mode:"족보 오답",fromWrong:true});
+  document.getElementById("j3").onclick=()=>practice(shuffle(pool),nm,me,{subj:jbSubj,mode:"족보"});
+  V.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{const [sj,un]=units[+b.dataset.u].split("|");practice(ord(pool.filter(q=>q.subj===sj&&q.unit===un)),un,me,{subj:sj,mode:"족보"})});
+}
+
+/* ===== OX 퀴즈 ===== */
+let oxSubj="*";
+function oxHome(ret){
+  const r=typeof ret==="function"?ret:home;
+  setTop("OX 퀴즈",r,"solve");
+  if(oxSubj!=="*"&&!inList(oxSubj))oxSubj="*";
+  const pool=oxOf(oxSubj),todo=pool.filter(q=>!(q.id in S.solved)),wr=pool.filter(q=>S.wrong.includes(q.id));
+  const cor=pool.filter(q=>S.solved[q.id]===true).length,done=pool.filter(q=>q.id in S.solved).length;
+  V.innerHTML=`<div class="label">범위</div>
+  <div class="seg" id="os"><button data-v="*" class="${oxSubj==="*"?"on":""}">전 과목</button>${subjList().filter(s=>oxOf(s.full).length).map(s=>`<button data-v="${esc(s.full)}" class="${oxSubj===s.full?"on":""}">${s.ic} ${esc(s.n)}</button>`).join("")}</div>
+  <div class="stats"><div class="stat"><b>${pool.length}</b><span>OX 문항</span></div><div class="stat"><b>${done?Math.round(cor/done*100)+"%":"–"}</b><span>정답률</span></div><div class="stat"><b>${wr.length}</b><span>틀린 OX</span></div></div>
+  <div class="actions" style="margin-top:20px"><button class="btn" id="o1" ${pool.length?"":"disabled"}>${todo.length?`안 푼 OX ${todo.length}문항 풀기`:`전체 ${pool.length}문항 다시 풀기`}</button></div>
+  <div class="actions" style="margin-top:8px"><button class="btn ghost" id="o2" ${wr.length?"":"disabled"}>틀린 OX만 (${wr.length})</button><button class="btn ghost" id="o3" ${pool.length?"":"disabled"}>랜덤 전체 (${pool.length})</button></div>
+  <p class="note">○ 맞다 / ✕ 틀리다. 고르면 바로 정답과 해설이 나와요.</p>`;
+  const me=()=>oxHome(r);
+  document.querySelectorAll("#os button").forEach(b=>b.onclick=()=>{oxSubj=b.dataset.v;me()});
+  const nm=oxSubj==="*"?"OX 퀴즈":info(oxSubj).n+" OX";
+  document.getElementById("o1").onclick=()=>practice(shuffle(todo.length?todo:pool),nm,me,{subj:oxSubj,mode:"OX 퀴즈"});
+  document.getElementById("o2").onclick=()=>practice(shuffle(wr),nm+" 오답",me,{subj:oxSubj,mode:"OX 오답",fromWrong:true});
+  document.getElementById("o3").onclick=()=>practice(shuffle(pool),nm,me,{subj:oxSubj,mode:"OX 퀴즈"});
+}
+
+/* ===== 과목 허브: 문제 + 키워드 카드 ===== */
+function subjHub(full){
+  const s=info(full),qs=qOf(full),ks=kOf(full);
+  setTop(s.n,home,"home");
+  const ox=oxOf(full),left=qs.filter(q=>!(q.id in S.solved)).length,wr=qs.concat(ox).filter(q=>S.wrong.includes(q.id));
+  const kn=ks.filter(k=>S.kc[k.id]===0),ky=ks.filter(k=>S.kc[k.id]===1).length;
+  const hasCaseQ=qs.some(q=>q.type==="case");
+  const normalQs=hasCaseQ?qs.filter(q=>q.type!=="case"&&!isES(q)&&!isSA(q)):[];
+  const caseQs=hasCaseQ?qs.filter(q=>q.type==="case"):[];
+  V.innerHTML=`<p class="greet">${s.ic} 문제 ${qs.length}문항 · 키워드 ${ks.length}장</p>
+  <div class="hero">
+    <button class="hcard blue" id="hq" ${qs.length?"":"disabled"}><strong>문제 풀기</strong><span>${qs.length?(left?`안 푼 문제 ${left}개`:"다시 풀기"):"문제 없음"}</span><i>📘</i></button>
+    <button class="hcard" id="hk" ${ks.length?"":"disabled"}><strong>키워드 카드</strong><span>${ks.length?`외움 ${ky} · 못 외움 ${kn.length}`:"카드 없음"}</span><i>🃏</i></button>
+  </div>
+  ${hasCaseQ?`<div class="label">문제 유형별 풀기</div>
+  <div class="list">
+    <button class="row" id="rnormal"><span class="ic">📝</span><span class="tx"><b>일반 객관식</b><span style="font-size:13px;color:var(--muted)">${normalQs.length}문항 · 푼 것 ${normalQs.filter(q=>q.id in S.solved).length}</span></span><span class="n">›</span></button>
+    <button class="row" id="rcase"><span class="ic">🏥</span><span class="tx"><b>케이스 시나리오</b><span style="font-size:13px;color:var(--muted)">${caseQs.length}문항 · 임상 사례 객관식</span></span><span class="n">›</span></button>
+  </div>`:""}
+  <div class="label">복습</div>
+  <div class="list">
+    <button class="row" id="rl" ${lOf(full).length?"":"disabled"}><span class="ic">💡</span><span class="tx"><b>원포인트 레슨</b><span style="font-size:13px;color:var(--muted)">${lOf(full).length}개 · 읽음 ${lOf(full).filter(l=>S.lr[l.id]).length}</span></span><span class="n">›</span></button>
+    ${qs.some(isSA)?`<button class="row" id="rsa"><span class="ic">✏️</span><span class="tx"><b>주관식(단답)만 풀기</b><span style="font-size:13px;color:var(--muted)">${qs.filter(isSA).length}문항 · 푼 것 ${qs.filter(q=>isSA(q)&&q.id in S.solved).length}</span></span><span class="n">›</span></button>`:""}
+    ${qs.some(isES)?`<button class="row" id="res"><span class="ic">✍️</span><span class="tx"><b>서술형만 풀기</b><span style="font-size:13px;color:var(--muted)">${qs.filter(isES).length}문항 · 모범답안과 비교해 자가채점</span></span><span class="n">›</span></button>`:""}
+    <button class="row" id="ro" ${ox.length?"":"disabled"} ${ox.length||!qs.some(isTyped)?"":"hidden"}><span class="ic">⭕</span><span class="tx"><b>OX 퀴즈</b><span style="font-size:13px;color:var(--muted)">${ox.length}문항 · 푼 것 ${ox.filter(q=>q.id in S.solved).length}</span></span><span class="n">›</span></button>
+    <button class="row" id="rw" ${wr.length?"":"disabled"}><span class="ic">📝</span><span class="tx"><b>이 과목 오답만 풀기</b><span style="font-size:13px;color:var(--muted)">${wr.length}문항</span></span><span class="n">›</span></button>
+    <button class="row" id="rk" ${kn.length?"":"disabled"}><span class="ic">🃏</span><span class="tx"><b>못 외운 키워드만 복습</b><span style="font-size:13px;color:var(--muted)">${kn.length}장</span></span><span class="n">›</span></button>
+  </div>`;
+  const back=()=>subjHub(full);
+  document.getElementById("hq").onclick=()=>startSubj(full,back);
+  document.getElementById("hk").onclick=()=>{cardSubj=full;cards()};
+  document.getElementById("rl").onclick=()=>{lessonSubj=full;lessonHome(back)};
+  document.getElementById("ro").onclick=()=>practice(shuffle(ox),s.n+" OX",back,{subj:full,mode:"OX 퀴즈"});
+  document.getElementById("rw").onclick=()=>practice(shuffle(wr),s.n+" 오답",back,{fromWrong:true,subj:full,mode:"오답 복습"});
+  document.getElementById("rk").onclick=()=>{cardSubj=full;deck(shuffle(kn),s.n+" 못 외운 카드")};
+  const rsa=document.getElementById("rsa");if(rsa)rsa.onclick=()=>{const l=qs.filter(isSA),t=l.filter(q=>!(q.id in S.solved));practice(shuffle(t.length?t:l),s.n+" 주관식",back,{subj:full,mode:"주관식"})};
+  const res=document.getElementById("res");if(res)res.onclick=()=>{const l=qs.filter(isES),t=l.filter(q=>!(q.id in S.solved));practice(shuffle(t.length?t:l),s.n+" 서술형",back,{subj:full,mode:"서술형"})};
+  if(hasCaseQ){
+    document.getElementById("rnormal").onclick=()=>startSubj(full,back,"normal");
+    document.getElementById("rcase").onclick=()=>startSubj(full,back,"case");
+  }
+}
+
+/* ===== 마이피티 ===== */
+function mypt(){
+  setTop("마이피티",home,"my");
+  const solved=Object.keys(S.solved).length,cor=Object.values(S.solved).filter(Boolean).length;
+  const known=kAll().filter(k=>S.kc[k.id]===1).length;
+  const row=(go,ic,name,sub)=>`<button class="row" data-go="${go}"><span class="ic">${ic}</span><span class="tx"><b>${name}</b><span style="font-size:13px;color:var(--muted)">${sub}</span></span><span class="n">›</span></button>`;
+  V.innerHTML=`<div class="prof"><div class="av">손</div><div><b>손정현</b><span>물리치료학과 · 피티뱅크</span></div></div>
+  <div class="stats">
+    <div class="stat"><b>${solved?Math.round(cor/solved*100)+"%":"–"}</b><span>문제 정답률</span></div>
+    <div class="stat"><b>${known}<small style="font-size:13px;color:var(--muted)">/${kAll().length}</small></b><span>외운 키워드</span></div>
+    <div class="stat"><b>${wrongQs().length}</b><span>남은 오답</span></div></div>
+  <div class="label">설정</div>
+  <div class="list">${row("range","🎯","학습 범위 설정",rangeSummary())}${row("editsc","✏️","바로가기 편집","홈 아이콘 메뉴 수정·삭제·순서 변경")}</div>
+  <div class="label">내 학습</div>
+  <div class="list">${row("lesson","💡","원포인트 레슨",LESSONS.filter(l=>S.lr[l.id]).length+" / "+LESSONS.length+" 읽음")}${row("cards","🃏","키워드 카드","외운 건 오른쪽, 못 외운 건 왼쪽")}${row("jokbo","📜","족보",jbOf("*").length+"문항")}${row("photo","🖼️","사진 문제",phOf("*").length+"문항")}${row("ox","⭕","OX 퀴즈",oxOf("*").length+"문항")}${row("marks","⭐","북마크",markQs().length+"문항")}${row("wrong","📝","오답노트",wrongQs().length+"문항")}</div>`;
+  V.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>({lesson:()=>lessonHome(mypt),range:rangeSet,editsc:editSC,cards,marks,wrong:wrongNote,ox:()=>oxHome(mypt),photo:()=>photoHome(mypt),jokbo:()=>jokboHome(mypt)})[b.dataset.go]());
+}
+
+/* ===== 원포인트 레슨 ===== */
+const lOf=full=>LESSONS.filter(l=>l.subj===full);
+let lessonSubj=null;
+function lessonHome(ret){
+  const r=typeof ret==="function"?ret:home;
+  setTop("원포인트 레슨",r,"home");
+  const subs=subjList();
+  if(!lessonSubj||!subs.some(s=>s.full===lessonSubj))lessonSubj=(subs.find(s=>lOf(s.full).length)||subs[0]).full;
+  const ls=lOf(lessonSubj),read=ls.filter(l=>S.lr[l.id]).length,weeks=[...new Set(ls.map(l=>l.week))];
+  V.innerHTML=`<div class="label">과목</div>
+  <div class="seg" id="lsg">${subs.map(s=>`<button data-v="${esc(s.full)}" class="${lessonSubj===s.full?"on":""}">${s.ic} ${esc(s.n)}${lOf(s.full).length?" "+lOf(s.full).length:""}</button>`).join("")}</div>
+  ${ls.length?`<div class="lprog"><span>읽음 ${read} / ${ls.length}</span><span class="bar"><i style="width:${read/ls.length*100}%"></i></span></div>
+  ${weeks.map(w=>`<div class="label">${w}주차</div><div class="list">${ls.filter(l=>l.week===w).map(l=>`<button class="row" data-l="${l.id}"><span class="lno ${S.lr[l.id]?"done":""}">${S.lr[l.id]?"✓":l.no}</span><span class="tx"><b>${esc(l.title)}</b><span style="font-size:13px;color:var(--muted)">${l.items.map(x=>esc(x[0])).join(" · ")}</span></span><span class="n">›</span></button>`).join("")}</div>`).join("")}`
+  :`<div class="empty" style="margin-top:20px">이 과목은 아직 원포인트 레슨이 없어요.<br>레슨 자료를 보내주시면 추가할게요.</div>`}`;
+  const me=()=>lessonHome(r);
+  document.querySelectorAll("#lsg button").forEach(b=>b.onclick=()=>{lessonSubj=b.dataset.v;me()});
+  V.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>lessonView(ls,ls.findIndex(l=>l.id===b.dataset.l),me));
+}
+function lessonView(list,i,ret){
+  const l=list[i];S.lr[l.id]=1;save();
+  setTop(l.week+"주차 레슨",ret,"home");
+  const us=[].concat(l.unit||[]),hit=x=>l.src&&x.src===l.src&&us.includes(x.unit);
+  const rq=ALLQ().filter(hit),rmc=rq.filter(q=>!isOX(q)).length,rk=KEYWORDS.filter(hit);
+  const hasBlank=l.items.some(x=>x[1].includes("[["));
+  const fill=t=>esc(t).replace(/\[\[(.+?)\]\]/g,(m,a)=>`<button class="blank" data-a="${a}" aria-label="빈칸, 눌러서 정답 보기"></button>`);
+  V.innerHTML=`<div class="qmeta">${chip(l.subj)}<span>${l.week}주차 · 학습목표 ${l.no}</span><span class="num">${i+1} / ${list.length}</span></div>
+  <p class="eyebrow">ONE POINT LESSON</p>
+  <h2 class="ltitle">${esc(l.title)}</h2>
+  ${hasBlank?`<div class="bkbar"><span>빈칸을 눌러 정답 확인</span><button class="mini" id="bkall">정답 모두 보기</button></div>`:""}
+  <div class="lcards">${l.items.map(x=>`<div class="lc"><b>${esc(x[0])}</b><p>${fill(x[1])}</p></div>`).join("")}</div>
+  ${rq.length||rk.length?`<div class="label">이 내용으로 확인하기</div>
+  <div class="list">
+    <button class="row" id="lq" ${rq.length?"":"disabled"}><span class="ic">📘</span><span class="tx"><b>관련 문제 풀기</b><span style="font-size:13px;color:var(--muted)">객관식 ${rmc} · OX ${rq.length-rmc}</span></span><span class="n">›</span></button>
+    <button class="row" id="lk" ${rk.length?"":"disabled"}><span class="ic">🃏</span><span class="tx"><b>관련 키워드 카드</b><span style="font-size:13px;color:var(--muted)">${rk.length}장</span></span><span class="n">›</span></button>
+  </div>`:""}
+  <div class="actions"><button class="btn ghost" id="lp" ${i?"":"disabled"}>이전 레슨</button><button class="btn" id="ln">${i<list.length-1?"다음 레슨":"목록으로"}</button></div>`;
+  const me=()=>lessonView(list,i,ret);
+  if(rq.length||rk.length){document.getElementById("lq").onclick=()=>practice(shuffle(rq),"레슨 "+l.week+"-"+l.no+" 확인",me,{subj:l.subj,mode:"원포인트 확인"});
+  document.getElementById("lk").onclick=()=>deck(shuffle(rk),"레슨 키워드");}
+  document.getElementById("lp").onclick=()=>lessonView(list,i-1,ret);
+  V.querySelectorAll(".blank").forEach(b=>b.onclick=()=>{b.classList.toggle("on");b.textContent=b.classList.contains("on")?b.dataset.a:""});
+  const ba=document.getElementById("bkall");
+  if(ba)ba.onclick=()=>{const all=[...V.querySelectorAll(".blank")],show=all.some(b=>!b.classList.contains("on"));
+    all.forEach(b=>{b.classList.toggle("on",show);b.textContent=show?b.dataset.a:""});ba.textContent=show?"정답 모두 가리기":"정답 모두 보기"};
+  document.getElementById("ln").onclick=()=>i<list.length-1?lessonView(list,i+1,ret):ret();
+}
+
+/* ===== 학습 범위 설정 ===== */
+function rangeSummary(){const on=SOURCES.filter(s=>!S.rng.off[s.id]).map(s=>s.name.split(" ·")[0]);return on.length?on.join(", ")+" · 객관식 "+qOf("*").length+" · OX "+oxOf("*").length+" · 카드 "+kAll().length:"선택된 자료 없음"}
+let openSrc={};
+function rangeSet(){
+  setTop("학습 범위",mypt,"my");
+  S.rng=S.rng||{off:{},uoff:{}};
+  const all=[...QUESTIONS,...OX,...KEYWORDS];
+  const cnt=items=>`객관식 ${items.filter(x=>!x.type&&x.opts).length}${items.some(isTyped)?` · 주관식 ${items.filter(isSA).length} · 서술형 ${items.filter(isES).length}`:""} · OX ${items.filter(x=>x.type==="ox").length} · 카드 ${items.filter(x=>x.term).length}`;
+  V.innerHTML=`<p class="greet">켜 둔 자료와 단원만 문제 풀기, OX, 모의고사, 키워드 카드, 오답노트에 나와요.</p>
+  <div class="stats"><div class="stat"><b>${qOf("*").length}</b><span>문제</span></div><div class="stat"><b>${oxOf("*").length}</b><span>OX</span></div><div class="stat"><b>${kAll().length}</b><span>키워드 카드</span></div></div>
+  ${SOURCES.map(src=>{
+    const items=all.filter(x=>srcOf(x)===src.id),on=!S.rng.off[src.id];
+    const units=[...new Set(items.map(x=>x.unit).filter(Boolean))];
+    const offN=units.filter(u=>S.rng.uoff[src.id+"|"+u]).length;
+    return `<div class="label">${esc(src.sub)}</div><div class="list">
+      <div class="er"><span class="nm">${esc(src.name)}<br><small style="font-weight:400;color:var(--muted)">${cnt(items)}${on&&offN?` · ${offN}개 단원 꺼짐`:""}</small></span>
+        <label class="sw"><input type="checkbox" id="sw-${src.id}" data-src="${src.id}" ${on?"checked":""}><i></i></label></div>
+      ${on&&units.length?`<button class="row" data-open="${src.id}" style="font-size:14px;color:var(--muted)"><span class="tx">단원 ${units.length}개 ${openSrc[src.id]?"접기":"펼쳐서 고르기"}</span><span class="n">${openSrc[src.id]?"▴":"▾"}</span></button>
+      ${openSrc[src.id]?`<div class="units">${units.map((u,ui)=>`<label class="uchk"><input type="checkbox" id="u-${src.id}-${ui}" data-u="${src.id}|${esc(u)}" ${S.rng.uoff[src.id+"|"+u]?"":"checked"}><span>${esc(u)}<small>${cnt(items.filter(x=>x.unit===u))}</small></span></label>`).join("")}
+        <div class="actions" style="margin:4px 0 0"><button class="mini" data-allu="${src.id}" data-v="1">전체 선택</button><button class="mini" data-allu="${src.id}" data-v="0">전체 해제</button></div></div>`:""}`:""}
+    </div>`}).join("")}
+  <p class="note">범위를 바꿔도 푼 기록과 오답, 외운 카드는 그대로 남아 있어요.</p>`;
+  const re=()=>{save();rangeSet()};
+  V.querySelectorAll("[data-src]").forEach(c=>c.onchange=()=>{S.rng.off[c.dataset.src]=!c.checked;re()});
+  V.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{openSrc[b.dataset.open]=!openSrc[b.dataset.open];rangeSet()});
+  V.querySelectorAll("[data-u]").forEach(c=>c.onchange=()=>{if(c.checked)delete S.rng.uoff[c.dataset.u];else S.rng.uoff[c.dataset.u]=true;re()});
+  V.querySelectorAll("[data-allu]").forEach(b=>b.onclick=()=>{const sid=b.dataset.allu;
+    all.filter(x=>srcOf(x)===sid&&x.unit).forEach(x=>{const k=sid+"|"+x.unit;if(b.dataset.v==="1")delete S.rng.uoff[k];else S.rng.uoff[k]=true});re()});
+}
+
+/* ===== 바로가기 편집 ===== */
+let pickFor=-1;
+function editSC(){
+  setTop("바로가기 편집",mypt,"my");
+  S.sc=S.sc.filter(x=>CATALOG[x.k]);
+  const n=S.sc.length,used=new Set(S.sc.map(x=>x.k));
+  const rest=Object.keys(CATALOG).filter(k=>!used.has(k));
+  V.innerHTML=`<div class="label">홈에 보이는 바로가기 ${n}개 · 아이콘을 누르면 바꿀 수 있어요</div>
+  <div class="list">${n?S.sc.map((x,i)=>`<div class="er"><button class="ic" data-pick="${i}" aria-label="아이콘 바꾸기">${scIc(x)}</button><input id="lb${i}" data-lb="${i}" value="${esc(scLb(x))}" maxlength="6" aria-label="이름"><button class="sq" data-up="${i}" ${i?"":"disabled"} aria-label="위로">↑</button><button class="sq" data-dn="${i}" ${i<n-1?"":"disabled"} aria-label="아래로">↓</button><button class="del" data-del="${i}">삭제</button></div>${pickFor===i?`<div class="emo">${EMOJI.map(e=>`<button data-emo="${e}" class="${scIc(x)===e?"on":""}">${e}</button>`).join("")}</div>`:""}`).join(""):`<div class="empty" style="border-radius:0">바로가기가 없어요. 아래에서 추가하세요.</div>`}</div>
+  <div class="label">추가할 수 있는 바로가기</div>
+  <div class="list">${rest.length?rest.map(k=>`<div class="er"><span class="ic" style="border:0;cursor:default">${CATALOG[k].ic}</span><span class="nm">${esc(CATALOG[k].label)}<br><small style="font-weight:400;color:var(--muted)">${esc(CATALOG[k].desc)}</small></span><button class="add" data-add="${k}">추가</button></div>`).join(""):`<div class="empty" style="border-radius:0">모든 바로가기를 쓰고 있어요.</div>`}</div>
+  <div class="actions"><button class="btn ghost" id="rst">기본값으로 되돌리기</button><button class="btn" id="dn">완료</button></div>`;
+  const re=()=>{save();editSC()};
+  V.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{pickFor=pickFor===+b.dataset.pick?-1:+b.dataset.pick;editSC()});
+  V.querySelectorAll("[data-emo]").forEach(b=>b.onclick=()=>{S.sc[pickFor].ic=b.dataset.emo;pickFor=-1;re()});
+  V.querySelectorAll("[data-lb]").forEach(inp=>inp.oninput=()=>{const v=inp.value.trim();S.sc[+inp.dataset.lb].label=v||undefined;save()});
+  V.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{const i=+b.dataset.up;[S.sc[i-1],S.sc[i]]=[S.sc[i],S.sc[i-1]];pickFor=-1;re()});
+  V.querySelectorAll("[data-dn]").forEach(b=>b.onclick=()=>{const i=+b.dataset.dn;[S.sc[i+1],S.sc[i]]=[S.sc[i],S.sc[i+1]];pickFor=-1;re()});
+  V.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{S.sc.splice(+b.dataset.del,1);pickFor=-1;re()});
+  V.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{S.sc.push({k:b.dataset.add});pickFor=-1;re()});
+  document.getElementById("rst").onclick=()=>{S.sc=DEFAULT_SC.map(x=>({...x}));pickFor=-1;re()};
+  document.getElementById("dn").onclick=()=>{pickFor=-1;home()};
+}
+
+/* ===== 키워드 카드 ===== */
+let cardSubj="*";
+function cards(){
+  setTop("키워드 카드",home,"home");
+  if(cardSubj!=="*"&&!inList(cardSubj))cardSubj="*";
+  const pool=cardSubj==="*"?kAll():kOf(cardSubj);
+  const yes=pool.filter(k=>S.kc[k.id]===1),no=pool.filter(k=>S.kc[k.id]===0),todo=pool.filter(k=>S.kc[k.id]!==1);
+  V.innerHTML=`<div class="label">범위</div>
+  <div class="seg" id="cs"><button data-v="*" class="${cardSubj==="*"?"on":""}">전 과목</button>${subjList().filter(s=>kOf(s.full).length).map(s=>`<button data-v="${esc(s.full)}" class="${cardSubj===s.full?"on":""}">${s.ic} ${esc(s.n)}</button>`).join("")}</div>
+  <div class="actions" style="margin-top:22px"><button class="btn" id="st" ${todo.length?"":"disabled"}>학습 시작 · 안 외운 카드 ${todo.length}장</button></div>
+  <div class="actions" style="margin-top:8px"><button class="btn ghost" id="rv" ${no.length?"":"disabled"}>← 못 외운 것만 복습 (${no.length})</button><button class="btn ghost" id="al">전체 다시 (${pool.length})</button></div>
+  <div class="label">카드를 오른쪽으로 밀면 외움, 왼쪽으로 밀면 못 외움</div>
+  <div class="cols">
+    <div class="col l"><h4>← 못 외움 ${no.length}</h4>${no.map(k=>`<span>${esc(k.term)}</span>`).join("")||`<small style="color:var(--muted)">없음</small>`}</div>
+    <div class="col r"><h4>외움 ${yes.length} →</h4>${yes.map(k=>`<span>${esc(k.term)}</span>`).join("")||`<small style="color:var(--muted)">없음</small>`}</div>
+  </div>`;
+  document.querySelectorAll("#cs button").forEach(b=>b.onclick=()=>{cardSubj=b.dataset.v;cards()});
+  document.getElementById("st").onclick=()=>deck(shuffle(todo),"키워드 학습");
+  document.getElementById("rv").onclick=()=>deck(shuffle(no),"못 외운 카드 복습");
+  document.getElementById("al").onclick=()=>deck(shuffle(pool),"전체 카드");
+}
+function deck(list,label){
+  if(!list.length)return;
+  let i=0,known=0,unknown=0;const missed=[];
+  const render=()=>{
+    const k=list[i];setTop(label,cards,"home");
+    V.innerHTML=`<div class="dk-top"><div class="pile l"><b>${unknown}</b>못 외움</div><span class="num">${i+1} / ${list.length}</span><div class="pile r"><b>${known}</b>외움</div></div>
+    <div class="stage"><span class="hint l" id="hl">못 외움</span><span class="hint r" id="hr">외움</span>
+      <div class="fc" id="fc" tabindex="0"><div class="term">${chip(k.subj)}<b>${esc(k.term)}</b><small id="tip">탭하면 뜻이 보여요</small></div><div class="def" id="df" hidden>${esc(k.def)}</div></div></div>
+    <div class="actions"><button class="btn ghost" id="nok" style="color:var(--bad)">← 못 외웠어요</button><button class="btn" id="ok">외웠어요 →</button></div>`;
+    const fc=document.getElementById("fc"),hl=document.getElementById("hl"),hr=document.getElementById("hr");
+    const flip=()=>{const d=document.getElementById("df");d.hidden=!d.hidden;document.getElementById("tip").hidden=!d.hidden};
+    let x0=null,dx=0;
+    fc.onpointerdown=e=>{x0=e.clientX;dx=0;fc.setPointerCapture(e.pointerId);fc.style.transition="none"};
+    fc.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;fc.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;
+      hr.style.opacity=Math.max(0,Math.min(1,dx/90));hl.style.opacity=Math.max(0,Math.min(1,-dx/90));
+      fc.classList.toggle("yes",dx>60);fc.classList.toggle("no",dx<-60)};
+    fc.onpointerup=fc.onpointercancel=()=>{if(x0===null)return;x0=null;
+      if(Math.abs(dx)>90)decide(dx>0);
+      else{fc.style.transition="transform var(--dur) var(--ease)";fc.style.transform="";hl.style.opacity=hr.style.opacity=0;fc.classList.remove("yes","no");if(Math.abs(dx)<6)flip()}};
+    fc.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();flip()}else if(e.key==="ArrowRight")decide(true);else if(e.key==="ArrowLeft")decide(false)};
+    document.getElementById("ok").onclick=()=>decide(true);
+    document.getElementById("nok").onclick=()=>decide(false);
+    function decide(ok){
+      fc.onpointermove=fc.onpointerup=null;
+      fc.style.transition="transform var(--dur) ease-in";fc.style.transform=`translateX(${ok?"":"-"}130%) rotate(${ok?18:-18}deg)`;
+      S.kc[k.id]=ok?1:0;save();if(ok)known++;else{unknown++;missed.push(k)}
+      setTimeout(()=>{i++;i<list.length?render():done()},220);
+    }
+  };
+  const done=()=>{
+    setTop("학습 완료",cards,"home");
+    V.innerHTML=`<div class="dk-top" style="justify-content:center;gap:16px;margin-top:36px"><div class="pile l"><b>${unknown}</b>못 외움</div><div class="pile r"><b>${known}</b>외움</div></div>
+    <div class="score" style="padding-top:16px"><span>${list.length}장 중 ${known}장 외웠어요</span></div>
+    <div class="actions"><button class="btn ghost" id="bk">카드 홈</button><button class="btn" id="rm" ${missed.length?"":"disabled"}>못 외운 ${missed.length}장 다시</button></div>`;
+    document.getElementById("bk").onclick=cards;
+    document.getElementById("rm").onclick=()=>deck(shuffle(missed),"못 외운 카드 복습");
+  };
+  render();
+}
+
+home();
+</script>
