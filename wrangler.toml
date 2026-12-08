@@ -3,6 +3,9 @@
 # name 은 Cloudflare 대시보드의 Worker 이름(pt-bank)과 같아야 한다.
 name = "pt-bank"
 compatibility_date = "2026-12-01"
+# pt-bank.<계정 서브도메인>.workers.dev 주소를 켠다
+workers_dev = true
+preview_urls = true
 
 [assets]
 directory = "./pwa"
