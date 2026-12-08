@@ -1,0 +1,4 @@
+# Cloudflare Pages 설정: pwa/ 폴더를 그대로 배포 (빌드 명령 없음 — pwa/index.html은 미리 빌드해서 커밋)
+name = "ptbank"
+pages_build_output_dir = "pwa"
+compatibility_date = "2026-12-01"

@@ -1,0 +1,10 @@
+# Cloudflare Pages 헤더: 서비스워커·앱 본체는 항상 새로 확인해서, 업데이트가 휴대폰에 바로 반영되게 한다
+/sw.js
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+/manifest.json
+  Cache-Control: no-cache
+  Content-Type: application/manifest+json
