@@ -1,6 +1,6 @@
 # 피티뱅크 (PT Bank) — 물리치료학과 공부 앱
 
-부산가톨릭대 물리치료학과 3학년 학생(손정현)이 쓰는 시험공부 앱이다. 강의자료·족보로 만든 문제 은행이며 휴대폰 홈화면에 설치해서 쓴다(PWA, Cloudflare Pages 배포).
+부산가톨릭대 물리치료학과 3학년 학생(손정현)이 쓰는 시험공부 앱이다. 강의자료·족보로 만든 문제 은행이며 휴대폰 홈화면에 설치해서 쓴다(PWA, Cloudflare Workers 배포).
 사용자와는 **한국어**로 대화한다. 사용자는 개발자가 아니므로 설명은 쉽게, 결과물은 바로 배포 가능한 형태로 준다.
 
 ## 폴더 구조
@@ -9,7 +9,7 @@
 src/                  ← 여기만 수정한다
   pt-quiz.src.html    앱 본체(HTML+CSS+JS). /*@@DATA@@*/ 자리에 데이터 파일이 들어간다
   data-*.js           문제 데이터 (과목·강의별)
-pwa/                  ← 빌드 결과물 = Cloudflare Pages에 그대로 올리는 폴더
+pwa/                  ← 빌드 결과물 = Cloudflare에 그대로 올리는 폴더
   _headers            Cloudflare 캐시 헤더 (sw.js·index.html 은 no-cache → 업데이트 바로 반영)
   index.html          빌드로 생성됨 (직접 수정 금지)
   manifest.json, sw.js, icons/
@@ -18,7 +18,7 @@ tools/check.js        데이터 검사 + 기존 문제 id 보존 확인 (머지 
 tools/ids-snapshot.json  마지막으로 반영된 문제 id 목록 (check.js --save 로 갱신)
 자료/                 사용자가 준 원본 자료 넣는 곳 → 처리 후 자료/반영완료/ 로 이동
 .claude/commands/update.md   /update 명령 = 아래 "자료 반영 절차"
-wrangler.toml         Cloudflare Pages 설정 (출력 폴더 = pwa, 빌드 명령 없음)
+wrangler.toml         Cloudflare Workers 설정 (정적 자산 폴더 = pwa)
 ```
 
 ## 빌드 & 배포
@@ -27,11 +27,11 @@ wrangler.toml         Cloudflare Pages 설정 (출력 폴더 = pwa, 빌드 명�
 python3 tools/build.py      # pwa/index.html 생성 + sw.js 캐시 버전 자동 +1
 ```
 
-- 배포: **Cloudflare Pages**.
-  - GitHub 연결 방식(권장): Pages 프로젝트를 이 저장소에 연결, Build command 비움, Build output directory `pwa`. push 하면 자동 배포.
-  - 직접 업로드 방식: Cloudflare 대시보드 → Workers & Pages → 프로젝트 → 새 배포에 `dist/ptbank-pwa.zip`(또는 `pwa/` 폴더)을 drag & drop.
-  - CLI: `npx wrangler pages deploy pwa --project-name ptbank` (Cloudflare API 토큰 필요).
-- `pwa/_headers` 는 빌드가 건드리지 않는 파일이니 지우지 않는다. 앱 경로가 `/manifest.json` 처럼 루트 기준이라 반드시 도메인 루트(예: ptbank.pages.dev)에 배포한다.
+- 배포: **Cloudflare Workers (정적 자산)**, Worker 이름 `pt-bank`, GitHub `main` 에 연결됨.
+  - push 하면 Cloudflare가 `npx wrangler deploy` 를 실행 → `wrangler.toml` 의 `[assets] directory = "./pwa"` 를 배포. 커밋한 `pwa/` 가 그대로 올라가므로 **push 전에 반드시 build.py 실행**.
+  - `wrangler.toml` 의 `name` 은 대시보드 Worker 이름(`pt-bank`)과 같아야 한다. Pages 전용 설정(`pages_build_output_dir`)을 넣으면 빌드가 실패한다(실제로 있었던 일).
+  - 배포 결과는 대시보드 → Workers 및 Pages → pt-bank → 배포 탭에서 확인.
+- `pwa/_headers` 는 빌드가 건드리지 않는 파일이니 지우지 않는다. 앱 경로가 `/manifest.json` 처럼 루트 기준이라 반드시 도메인 루트(예: pt-bank.xxx.workers.dev)에 배포한다.
 - build.py가 PWA 태그(manifest·아이콘·서비스워커 등록)를 자동으로 넣는다. **이 단계가 빠지면 휴대폰에서 설치가 안 된다** (과거에 실제로 있었던 버그).
 - sw.js 캐시 버전(`ptbank-vN`)이 올라가야 설치된 앱이 새 버전을 받는다. build.py가 처리한다.
 - 데이터 파일 순서는 build.py의 `DATA_FILES`에 정의. `data-zshuffle.js`는 반드시 마지막(보기 섞기 후처리).

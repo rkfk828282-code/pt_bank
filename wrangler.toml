@@ -1,4 +1,8 @@
-# Cloudflare Pages 설정: pwa/ 폴더를 그대로 배포 (빌드 명령 없음 — pwa/index.html은 미리 빌드해서 커밋)
-name = "ptbank"
-pages_build_output_dir = "pwa"
+# Cloudflare Workers(정적 자산) 설정: pwa/ 폴더를 그대로 배포한다.
+# GitHub에 push 하면 Cloudflare가 `npx wrangler deploy` 로 자동 배포 (pwa/index.html 은 미리 빌드해서 커밋).
+# name 은 Cloudflare 대시보드의 Worker 이름(pt-bank)과 같아야 한다.
+name = "pt-bank"
 compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./pwa"

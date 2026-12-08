@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """피티뱅크 빌드: src/ 의 원본 + 데이터 파일 -> pwa/index.html (설치 가능한 앱)
 사용법: python3 tools/build.py          (저장소 폴더에서 실행)
-        python3 tools/build.py --zip    (+ dist/ptbank-pwa.zip 생성: Cloudflare Pages 직접 업로드 용)
+        python3 tools/build.py --zip    (+ dist/ptbank-pwa.zip 생성: Cloudflare 직접 업로드 용)
 """
 import os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
