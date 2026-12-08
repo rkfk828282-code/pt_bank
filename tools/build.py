@@ -19,7 +19,10 @@ PWA_TAGS = '''<link rel="manifest" href="/manifest.json">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="피티뱅크">
 <meta name="theme-color" content="#33508f">'''
-SW = "<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{});});}</script>"
+# 서비스워커 등록 + 새 버전이 설치되면 화면을 한 번 자동 새로고침 (예전 화면이 남지 않게)
+SW = ("<script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let done=false;"
+      "navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});"
+      "window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});});}</script>")
 
 src = open(os.path.join(SRC, 'pt-quiz.src.html'), encoding='utf-8').read()
 assert src.count('/*@@DATA@@*/') == 1, 'placeholder /*@@DATA@@*/ missing'

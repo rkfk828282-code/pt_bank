@@ -33,7 +33,7 @@ python3 tools/build.py      # pwa/index.html 생성 + sw.js 캐시 버전 자동
   - 배포 결과는 대시보드 → Workers 및 Pages → pt-bank → 배포 탭에서 확인.
 - `pwa/_headers` 는 빌드가 건드리지 않는 파일이니 지우지 않는다. 앱 경로가 `/manifest.json` 처럼 루트 기준이라 반드시 도메인 루트(예: pt-bank.xxx.workers.dev)에 배포한다.
 - build.py가 PWA 태그(manifest·아이콘·서비스워커 등록)를 자동으로 넣는다. **이 단계가 빠지면 휴대폰에서 설치가 안 된다** (과거에 실제로 있었던 버그).
-- sw.js 캐시 버전(`ptbank-vN`)이 올라가야 설치된 앱이 새 버전을 받는다. build.py가 처리한다.
+- sw.js 캐시 버전(`ptbank-vN`)은 build.py가 올린다. sw.js는 화면(HTML)을 **네트워크 우선**으로 받고(오프라인이면 캐시), 새 서비스워커가 켜지면 build.py가 넣은 스크립트가 화면을 한 번 자동 새로고침한다. 그래서 배포 후 앱을 열면 바로 새 버전이 보인다. 예전(캐시 우선) sw.js를 쓰던 기기는 이 버전으로 넘어올 때 한 번만 두 번 열어야 했다.
 - 데이터 파일 순서는 build.py의 `DATA_FILES`에 정의. `data-zshuffle.js`는 반드시 마지막(보기 섞기 후처리).
 - 새 data 파일을 추가하면 `DATA_FILES`에도 추가해야 한다.
 
