@@ -134,6 +134,7 @@ button{font-family:inherit;color:inherit}
 .exp strong{display:block;margin-bottom:4px}
 .exp.okk strong{color:var(--ok)} .exp.no strong{color:var(--bad)}
 .actions{display:flex;gap:8px;margin-top:18px}
+.qnav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:18px}.qnav .btn{padding:14px 6px;font-size:14px;white-space:nowrap}.qnav .btn:disabled{opacity:.4;cursor:default}
 .btn{flex:1;padding:15px;border-radius:16px;border:0;background:var(--hero);color:var(--hero-ink);font-size:15px;font-weight:700;cursor:pointer}
 .btn.ghost{background:var(--panel);color:var(--ink)}
 .btn:disabled{opacity:.4;cursor:default}
@@ -743,72 +744,70 @@ function subjects(){
 function practice(list,name,ret,o={}){
   list=(list||[]).filter(Boolean);
   if(!list.length){setTop(name,ret,o.tab||"solve");V.innerHTML=`<div class="empty" style="margin-top:24px">아직 풀 문제가 없어요.<br>강의자료를 주시면 문제가 추가됩니다.</div>`;return}
-  let i=0,score=0;
+  /* 문제 밑에 항상 [이전 문제] [정답 확인] [다음 문제]. 이전으로 돌아가면 푼 답·해설이 그대로 보인다.
+     객관식·OX는 보기를 누르면 바로 채점(사용자 확정), 정답 확인 = 안 풀고 정답 보기(오답 기록). */
+  let i=0;const st=[];
+  const score=()=>st.filter(x=>x&&x.ok).length;
   const render=()=>{
-    const q=list[i];setTop(name,ret,o.tab||"solve");
+    const q=list[i],d=st[i],last=i===list.length-1;setTop(name,ret,o.tab||"solve");
     V.innerHTML=`<div class="meter"><i style="width:${i/list.length*100}%"></i></div>
     <div class="qmeta">${chip(q.subj)}<span>${srcName(q)}${esc(q.unit)}${q.jno?" · "+q.jno+"번":""}</span><span class="num">${i+1} / ${list.length}</span><button class="star ${S.marks.includes(q.id)?"on":""}" id="star" aria-label="북마크">★</button></div>
     ${qImg(q)}<div class="q">${esc(q.q)}${typeTag(q)}</div>
     ${optsHtml(q,null)}
-    ${!isTyped(q)?`<div class="actions" id="chkrow"><button class="btn ghost" id="peek">정답 바로 보기</button></div>`:""}
-    ${isTyped(q)?`<div class="actions" id="chkrow"><button class="btn" id="chk">${isES(q)?"모범답안 보기":"채점하기"}</button></div>`:""}
-    <div id="after"></div>`;
+    <div id="after"></div>
+    <div class="qnav"><button class="btn ghost" id="pv" ${i?"":"disabled"}>‹ 이전 문제</button><button class="btn ghost" id="chk">${isES(q)?"모범답안 보기":"정답 확인"}</button><button class="btn" id="nx">${last?"결과 보기":"다음 문제 ›"}</button></div>`;
     bindStar(q);
-    if(!isTyped(q)){
-      V.querySelectorAll(".opt").forEach(b=>b.onclick=()=>grade(+b.dataset.k));
-      document.getElementById("peek").onclick=()=>grade(-1);
-    }
-    if(isTyped(q)){const inp=document.getElementById("sain");
-      document.getElementById("chk").onclick=()=>isES(q)?essayShow(inp.value):saGrade(inp.value);
-      if(isSA(q))inp.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();saGrade(inp.value)}};
-      setTimeout(()=>inp.focus(),30);}
-  };
-  const nextBtn=(last)=>{const nx=document.getElementById("nx");
-    nx.onclick=()=>{
+    document.getElementById("pv").onclick=()=>{if(i){i--;render()}};
+    document.getElementById("nx").onclick=()=>{
       if(!last){i++;render();return}
-      if(!o.noHist)addHist(name,o.subj||list[0].subj,score,list.length,o.mode||"과목별 풀이");
-      result(score,list.length,ret,()=>practice(list,name,ret,o));
-    };nx.focus()};
-  const saGrade=txt=>{
-    const q=list[i],ok=gradeSA(q,txt),last=i===list.length-1;
-    document.getElementById("sain").disabled=true;document.getElementById("chkrow").remove();
-    record(q,ok,o.fromWrong);if(ok)score++;
-    document.getElementById("after").innerHTML=`<div class="exp ${ok?"okk":"no"}"><strong>${ok?"정답이에요":"오답 · 정답은 "+esc(q.model)}</strong>${esc(q.exp||"")}</div>
-    <div class="actions">${ok?"":`<button class="btn ghost" id="ovr">맞게 썼어요 · 정답 처리</button>`}<button class="btn" id="nx">${last?"결과 보기":"다음 문제"}</button></div>`;
-    const ov=document.getElementById("ovr");if(ov)ov.onclick=()=>{record(q,true,true);score++;ov.remove();const e=V.querySelector(".exp");e.className="exp okk";e.querySelector("strong").textContent="정답 처리했어요 · 모범답안 "+q.model};
-    nextBtn(last);
+      if(!o.noHist&&st.some(Boolean))addHist(name,o.subj||list[0].subj,score(),list.length,o.mode||"과목별 풀이");
+      result(score(),list.length,ret,()=>practice(list,name,ret,o));
+    };
+    const chk=document.getElementById("chk");
+    if(isTyped(q)){const inp=document.getElementById("sain");
+      chk.onclick=()=>isES(q)?essayShow(inp.value):saGrade(inp.value);
+      if(isSA(q))inp.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();saGrade(inp.value)}};
+      if(d){inp.value=d.txt||"";isES(q)?essayShow(d.txt,true):saGrade(d.txt,true)}else setTimeout(()=>inp.focus(),30);
+    }else{
+      V.querySelectorAll(".opt").forEach(b=>b.onclick=()=>grade(+b.dataset.k));
+      chk.onclick=()=>grade(-1);
+      if(d)grade(d.k,true);
+    }
   };
-  const essayShow=txt=>{
-    const q=list[i],last=i===list.length-1,hs=keyHits(q,txt),hit=hs.filter(x=>x.hit).length;
-    document.getElementById("sain").disabled=true;document.getElementById("chkrow").remove();
+  const lock=()=>{const c=document.getElementById("chk");c.disabled=true;const n=document.getElementById("nx");n.focus({preventScroll:true})};
+  const saGrade=(txt,replay)=>{
+    const q=list[i];
+    if(!replay){const ok=gradeSA(q,txt);st[i]={txt,ok};record(q,ok,o.fromWrong)}
+    const d=st[i];
+    document.getElementById("sain").disabled=true;lock();
+    document.getElementById("after").innerHTML=`<div class="exp ${d.ok?"okk":"no"}"><strong>${d.ok?(d.over?"정답 처리했어요 · 모범답안 "+esc(q.model):"정답이에요"):"오답 · 정답은 "+esc(q.model)}</strong>${esc(q.exp||"")}</div>
+    ${d.ok?"":`<div class="actions"><button class="btn ghost" id="ovr">맞게 썼어요 · 정답 처리</button></div>`}`;
+    const ov=document.getElementById("ovr");if(ov)ov.onclick=()=>{record(q,true,true);d.ok=true;d.over=true;saGrade(d.txt,true)};
+  };
+  const essayShow=(txt,replay)=>{
+    const q=list[i];
+    if(!replay)st[i]={txt,ok:null};
+    const d=st[i],hs=keyHits(q,d.txt),hit=hs.filter(x=>x.hit).length;
+    document.getElementById("sain").disabled=true;lock();
     document.getElementById("after").innerHTML=`<div class="exp"><strong>모범답안</strong><div class="model">${esc(q.model)}</div>
     ${hs.length?`<div class="keys">${hs.map(x=>`<span class="${x.hit?"hit":""}">${x.hit?"✓ ":""}${esc(x.k)}</span>`).join("")}</div><p style="margin:8px 0 0;color:var(--muted);font-size:13px">핵심 키워드 ${hit} / ${hs.length}개 포함</p>`:""}</div>
-    <p class="note" style="margin-top:10px">모범답안과 비교해서 스스로 채점하세요.</p>
-    <div class="selfg"><button class="btn ghost" id="sx">✕ 부족해요</button><button class="btn" id="so">○ 맞았어요</button></div><div id="nxrow"></div>`;
-    const fin=ok=>{record(q,ok,o.fromWrong);if(ok)score++;V.querySelector(".selfg").remove();
-      document.getElementById("nxrow").innerHTML=`<div class="actions"><button class="btn" id="nx">${last?"결과 보기":"다음 문제"}</button></div>`;nextBtn(last)};
-    document.getElementById("so").onclick=()=>fin(true);document.getElementById("sx").onclick=()=>fin(false);
+    ${d.ok===null?`<p class="note" style="margin-top:10px">모범답안과 비교해서 스스로 채점하세요.</p>
+    <div class="selfg"><button class="btn ghost" id="sx">✕ 부족해요</button><button class="btn" id="so">○ 맞았어요</button></div>`:`<p class="note" style="margin-top:10px">자가채점: ${d.ok?"○ 맞았어요":"✕ 부족해요"}</p>`}`;
+    const fin=ok=>{d.ok=ok;record(q,ok,o.fromWrong);essayShow(d.txt,true)};
+    const so=document.getElementById("so");if(so){so.onclick=()=>fin(true);document.getElementById("sx").onclick=()=>fin(false)}
   };
-  const grade=k=>{
-    const q=list[i],ok=k===q.ans;
+  const grade=(k,replay)=>{
+    const q=list[i];
+    if(!replay){st[i]={k,ok:k===q.ans};record(q,k===q.ans,o.fromWrong)}
+    const ok=st[i].ok;
     V.querySelectorAll(".opt").forEach((b,j)=>{
       b.disabled=true;
       b.classList.remove("sel");
       if(j===q.ans)b.classList.add("right");
       else if(j===k)b.classList.add("wrong");
     });
-    const chkrow=document.getElementById("chkrow");if(chkrow)chkrow.remove();
-    record(q,ok,o.fromWrong);if(ok)score++;
-    const last=i===list.length-1;
-    document.getElementById("after").innerHTML=`<div class="exp ${ok?"okk":"no"}"><strong>${ok?"정답이에요 ✓":(k<0?"정답은 ":"오답 · 정답은 ")+pickTxt(q,q.ans)}</strong>${esc(q.exp)}</div>
-    <div class="actions"><button class="btn" id="nx">${last?"결과 보기":"다음 문제"}</button></div>`;
-    const nx=document.getElementById("nx");
-    nx.onclick=()=>{
-      if(!last){i++;render();return}
-      if(!o.noHist)addHist(name,o.subj||list[0].subj,score,list.length,o.mode||"과목별 풀이");
-      result(score,list.length,ret,()=>practice(list,name,ret,o));
-    };
-    nx.focus();
+    lock();
+    document.getElementById("after").innerHTML=`<div class="exp ${ok?"okk":"no"}"><strong>${ok?"정답이에요 ✓":(k<0?"정답은 ":"오답 · 정답은 ")+pickTxt(q,q.ans)}</strong>${esc(q.exp)}</div>`;
   };
   render();
 }
