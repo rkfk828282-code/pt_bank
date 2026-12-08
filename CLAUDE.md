@@ -15,6 +15,7 @@ pwa/                  ← 빌드 결과물 = Cloudflare에 그대로 올리는 �
   manifest.json, sw.js, icons/
 tools/build.py        src → pwa/index.html 빌드 (--zip: dist/ptbank-pwa.zip 도 생성)
 tools/check.js        데이터 검사 + 기존 문제 id 보존 확인 (머지 안전장치)
+tools/preview.py      pwa/index.html → dist/preview.html (머지 전 확인용 아티팩트 파일)
 tools/ids-snapshot.json  마지막으로 반영된 문제 id 목록 (check.js --save 로 갱신)
 자료/                 사용자가 준 원본 자료 넣는 곳 → 처리 후 자료/반영완료/ 로 이동
 .claude/commands/update.md   /update 명령 = 아래 "자료 반영 절차"
@@ -31,6 +32,7 @@ python3 tools/build.py      # pwa/index.html 생성 + sw.js 캐시 버전 자동
   - 자동 배포: Cloudflare 대시보드의 Git 연결(Workers Builds)이 GitHub `main` 을 감시 → 머지되면 `npx wrangler deploy` (빌드 명령 없음, 루트 `/`). 커밋한 `pwa/` 가 그대로 올라가므로 **커밋 전에 반드시 build.py 실행**. (거북목 앱 fhp-app 과 같은 방식)
   - "Git 계정에서 연결이 끊어졌습니다"가 뜨면 GitHub → Settings → Applications → Installed GitHub Apps → Cloudflare Workers and Pages → Repository access 에 `pt_bank` 가 빠진 것.
   - **작업 흐름(거북목 앱과 동일)**: 변경은 `claude/...` 브랜치에 커밋 → PR 생성 → 사용자가 **"머지해줘"**(또는 `+`)라고 하면 그때 main 에 머지 → 자동 배포. main 에 바로 push 하지 않는다.
+  - **PR을 올릴 때마다 미리보기 아티팩트를 항상 띄운다 (사용자 요청).** `python3 tools/preview.py "PR #N · 한 줄 요약"` → `dist/preview.html` 을 claude.ai 아티팩트 **"피티뱅크 미리보기"** (slug `5b75622e-f0b0-4afa-a4da-069fea7e63d8`, https://claude.ai/artifact/CJ2yGkf5n3QXDiy5jfY3vP) 에 `publish_files`로 다시 올린다(`as: index.html`, slug + get_artifact로 받은 base_version, label에 PR 번호). 새 아티팩트를 만들지 않는다. 보고할 때 PR 링크와 미리보기 링크를 같이 준다. 사용자는 미리보기로 확인하고 "머지해줘"라고 한다.
   - `wrangler.toml` 의 `name` 은 대시보드 Worker 이름(`pt-bank`)과 같아야 한다. Pages 전용 설정(`pages_build_output_dir`)을 넣으면 빌드가 실패한다(실제로 있었던 일).
   - 배포 결과는 대시보드 → Workers 및 Pages → pt-bank → 배포 탭에서 확인.
 - `pwa/_headers` 는 빌드가 건드리지 않는 파일이니 지우지 않는다. 앱 경로가 `/manifest.json` 처럼 루트 기준이라 반드시 도메인 루트(예: pt-bank.xxx.workers.dev)에 배포한다.
@@ -53,8 +55,8 @@ python3 tools/build.py      # pwa/index.html 생성 + sw.js 캐시 버전 자동
    - 기존 문제와 중복되는 내용은 만들지 않는다.
 3. **검사**: `node tools/check.js` — 오류 0이어야 한다. "기존 id 사라짐/바뀜"이 나오면 머지가 잘못된 것이니 고친다.
 4. **빌드**: `python3 tools/build.py --zip` → 아래 "검증"대로 브라우저 확인.
-5. **마무리**: `node tools/check.js --save` 로 스냅샷 갱신 → 처리한 자료를 `자료/반영완료/`로 이동 → 브랜치에 커밋·push → PR 생성. 사용자가 "머지해줘" 하면 머지(→ 자동 배포).
-6. **보고**: 과목·강의별로 몇 문제(객관식/케이스/OX/카드) 추가됐는지 쉽게 요약 + 배포 방법(자동 배포 or `dist/ptbank-pwa.zip` drag & drop).
+5. **마무리**: `node tools/check.js --save` 로 스냅샷 갱신 → 처리한 자료를 `자료/반영완료/`로 이동 → 브랜치에 커밋·push → PR 생성 → **미리보기 아티팩트 갱신**(위 "빌드 & 배포" 참고). 사용자가 "머지해줘" 하면 머지(→ 자동 배포).
+6. **보고**: 과목·강의별로 몇 문제 추가됐는지 쉽게 요약 + **PR 링크 + 미리보기 아티팩트 링크** + "확인하고 머지해줘라고 하시면 배포돼요".
 
 ## 검증
 
