@@ -27,8 +27,9 @@ wrangler.toml         Cloudflare Workers 설정 (정적 자산 폴더 = pwa)
 python3 tools/build.py      # pwa/index.html 생성 + sw.js 캐시 버전 자동 +1
 ```
 
-- 배포: **Cloudflare Workers (정적 자산)**, Worker 이름 `pt-bank`, GitHub `main` 에 연결됨. 주소: https://pt-bank.sonstar03.workers.dev
-  - push 하면 Cloudflare가 `npx wrangler deploy` 를 실행 → `wrangler.toml` 의 `[assets] directory = "./pwa"` 를 배포. 커밋한 `pwa/` 가 그대로 올라가므로 **push 전에 반드시 build.py 실행**.
+- 배포: **Cloudflare Workers (정적 자산)**, Worker 이름 `pt-bank`. 주소: https://pt-bank.sonstar03.workers.dev
+  - 자동 배포는 **GitHub Actions** (`.github/workflows/deploy.yml`): `main` 에 `pwa/` 변경이 push 되면 `wrangler deploy` 실행 → `wrangler.toml` 의 `[assets] directory = "./pwa"` 를 배포. 저장소 Secrets `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID` 필요. 결과는 GitHub 저장소 Actions 탭.
+  - Cloudflare 대시보드의 Git 연결(Workers Builds)은 "Git 계정 연결 끊김"이 반복돼서 쓰지 않는다. 커밋한 `pwa/` 가 그대로 올라가므로 **push 전에 반드시 build.py 실행**.
   - `wrangler.toml` 의 `name` 은 대시보드 Worker 이름(`pt-bank`)과 같아야 한다. Pages 전용 설정(`pages_build_output_dir`)을 넣으면 빌드가 실패한다(실제로 있었던 일).
   - 배포 결과는 대시보드 → Workers 및 Pages → pt-bank → 배포 탭에서 확인.
 - `pwa/_headers` 는 빌드가 건드리지 않는 파일이니 지우지 않는다. 앱 경로가 `/manifest.json` 처럼 루트 기준이라 반드시 도메인 루트(예: pt-bank.xxx.workers.dev)에 배포한다.
