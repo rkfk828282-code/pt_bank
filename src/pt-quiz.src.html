@@ -314,42 +314,18 @@ const SUBJ=[
  {full:"심폐 물리치료",n:"심폐",ic:"🫁",c:"#3fb886"},
  {full:"병리학",n:"병리학",ic:"🔬",c:"#c0607e"}
 ];
-const QUESTIONS=[
- {id:"ex08",subj:"근골격계 물리치료",unit:"특수검사",q:"앞십자인대(ACL) 손상 평가에 가장 민감한 검사는?",opts:["McMurray 검사","Lachman 검사","Apley 압박검사","뒤당김 검사","Valgus 스트레스 검사"],ans:1,exp:"Lachman 검사는 무릎 20–30° 굽힘에서 정강뼈를 앞으로 당겨 ACL을 평가하며 민감도가 높다. McMurray·Apley는 반달연골 검사다.",src:"예시"},
- {id:"ex10",subj:"근골격계 물리치료",unit:"신경포착",q:"Phalen 검사로 평가하는 질환은?",opts:["팔꿈치굴증후군","손목굴증후군","드퀘르뱅 건초염","테니스엘보","가슴문증후군"],ans:1,exp:"양 손목을 최대 굽힘 상태로 약 60초 유지해 정중신경 영역 저림이 나타나면 손목굴증후군 양성이다.",src:"예시"}
-];
+const QUESTIONS=[];
 
 /* OX 문제: {id, subj, unit, type:"ox", q:진술문, ans:0(O) 또는 1(X), exp} — 파일을 주시면 여기에도 추가됩니다. 아래는 예시. */
-const OX=[
- {id:"ox09",subj:"근골격계 물리치료",unit:"특수검사",q:"McMurray 검사는 반달연골 손상을 평가한다.",ans:0,exp:"맞다. 무릎을 굽힌 채 정강뼈를 돌리며 펴서 딸깍 소리나 통증을 확인한다."},
- {id:"ox10",subj:"근골격계 물리치료",unit:"특수검사",q:"Finkelstein 검사 양성은 손목굴증후군을 의미한다.",ans:1,exp:"틀리다. Finkelstein 검사는 드퀘르뱅 건초염 검사다. 손목굴증후군은 Phalen·Tinel 검사로 본다."},
-].map(q=>({...q,type:"ox",opts:["O","X"]}));
+const OX=[].map(q=>({...q,type:"ox",opts:["O","X"]}));
 const ALLQ=()=>QUESTIONS.concat(OX);
 
 /* 키워드 카드: {id, subj, term:앞면 키워드, def:뒷면 뜻} — 파일을 주시면 여기에도 추가됩니다. 아래는 예시. */
-const KEYWORDS=[
- {id:"k10",subj:"근골격계 물리치료",term:"Lachman 검사",def:"무릎 20–30° 굽힘에서 정강뼈 앞당김 → ACL 손상 평가, 민감도 높음"},
- {id:"k11",subj:"근골격계 물리치료",term:"Phalen 검사",def:"손목 최대 굽힘 약 60초 유지 → 정중신경 영역 저림 시 손목굴증후군 양성"},
-];
+const KEYWORDS=[];
 const LESSONS=[];
 /*@@DATA@@*/
 const SOURCES=[
-  {id:"hip",name:"Hip · 엉덩관절",sub:"근골격계 물리치료 · 09/14 강의"},
-  {id:"knee",name:"Knee · 무릎관절",sub:"근골격계 물리치료 · 09/21 강의"},
-  {id:"cv1",name:"심장혈관질환 I",sub:"심폐 물리치료 · 심호흡계물리치료및실습 3장"},
-  {id:"cv2",name:"심장혈관질환 II",sub:"심폐 물리치료 · 심호흡계물리치료및실습 3장"},
-  {id:"cv3",name:"검사와 평가 II",sub:"심폐 물리치료 · 심호흡계물리치료및실습 4장"},
-  {id:"cpop",name:"심전도 (원포인트)",sub:"심폐 물리치료 · 원포인트 심전도 사진"},
-  {id:"ns1",name:"신경계물리치료 강의(필기본)",sub:"신경계 물리치료 · 수업 필기 반영 · 중간고사 범위 p1~76 + 이후 단원"},
-  {id:"pa2",name:"병리 2장 세포손상",sub:"병리학 · 핵심 병리학"},
-  {id:"pa4",name:"병리 4장 염증·복구",sub:"병리학 · 핵심 병리학"},
-  {id:"pa5x",name:"병리 5장 감염",sub:"병리학 · 핵심 병리학 (필기 반영)"},
-  {id:"pa5",name:"병리 6장 면역",sub:"병리학 · 핵심 병리학"},
-  {id:"pa7b",name:"병리 7장 순환장애(전신)",sub:"병리학 · chapter7-2 (필기 반영)"},
-  {id:"pa7",name:"병리 7장 순환장애(국소)",sub:"병리학 · chapter7-1 (필기 반영)"},
-  {id:"jb-cv",name:"족보 · 심폐",sub:"심폐 물리치료 · 동기 복기 문제"},
-  {id:"jb-ns",name:"족보 · 신경계",sub:"신경계 물리치료 · 동기 복기 문제 (강의자료 기준)"},
-  {id:"sample",name:"예시 문제",sub:"근골격계 예시"}
+  /* 강의자료·족보별 항목: {id:"짧은영문id",name:"표시 이름 · 부제",sub:"과목 · 설명"} — 족보는 id를 "jb-"로 시작 */
 ];
 const srcOf=it=>SOURCES.some(x=>x.id===it.src)?it.src:"sample";
 
@@ -366,6 +342,8 @@ if(!S.oxAdded){S.oxAdded=1;if(!S.sc.some(x=>x.k==="ox"))S.sc.push({k:"ox"})}
 // 해부학·생리학·운동학 바로가기 제거 마이그레이션
 if(!S.scClean1){S.scClean1=1;S.sc=S.sc.filter(x=>!["s:해부학","s:생리학","s:운동학"].includes(x.k))}
 try{const o=JSON.parse(localStorage.getItem("ptquiz-v1"));if(o&&o.solved&&!Object.keys(S.solved).length){S.solved=o.solved;S.wrong=o.wrong||[]}}catch(e){}
+// 2026-12 문제 데이터 전체 교체: 예전 문제의 풀이 기록·오답·북마크·카드·레슨 기록 초기화 (홈 바로가기·학습일수는 유지)
+if((S.dataGen||1)<2){S.dataGen=2;S.solved={};S.wrong=[];S.marks=[];S.hist=[];S.kc={};S.lr={};S.rng={off:{},uoff:{}};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 function record(q,ok,fromWrong){
@@ -544,6 +522,8 @@ function subjects(){
 
 /* ===== 즉시 채점 풀이 ===== */
 function practice(list,name,ret,o={}){
+  list=(list||[]).filter(Boolean);
+  if(!list.length){setTop(name,ret,o.tab||"solve");V.innerHTML=`<div class="empty" style="margin-top:24px">아직 풀 문제가 없어요.<br>강의자료를 주시면 문제가 추가됩니다.</div>`;return}
   let i=0,score=0;
   const render=()=>{
     const q=list[i];setTop(name,ret,o.tab||"solve");

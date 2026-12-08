@@ -1,5 +1,5 @@
 // 피티뱅크 Service Worker — offline cache
-const CACHE = 'ptbank-v6';
+const CACHE = 'ptbank-v8';
 const ASSETS = ['/', '/index.html', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', e => {

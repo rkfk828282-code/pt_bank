@@ -60,24 +60,36 @@ python3 tools/build.py      # pwa/index.html 생성 + sw.js 캐시 버전 자동
 
 ## 문제 데이터 작성법
 
-각 data 파일은 IIFE 안에서 헬퍼로 전역 배열(`QUESTIONS`, `OX`, `KEYWORDS`, `LESSONS`)에 push 한다. 예 (`data-hipknee.js`):
+**2026-12-08: 예전 문제(PDF 기반 강의·족보·사진·레슨) 전부 삭제하고 새로 시작.** 과목(`SUBJ`)과 앱 기능만 남아 있고 `SOURCES`·데이터 파일은 비어 있다.
+앱에 `S.dataGen=2` 마이그레이션이 있어서, 휴대폰에 남은 예전 풀이 기록·오답·북마크·카드 기록은 한 번 초기화된다. 다음에 또 전체 교체하면 이 숫자를 3으로 올린다.
+
+새 자료를 받으면 과목별로 data 파일을 만든다(예: `data-neuro.js`, `data-ms.js`, `data-cardio.js`, `data-patho.js`, 족보는 `data-jokbo.js`, 레슨은 `data-lessons.js`). `build.py`의 `DATA_FILES`에 등록(`data-zshuffle.js` 앞), `SOURCES`에 자료 항목 추가.
+
+데이터 파일 틀:
 
 ```js
-const SJ="근골격계 물리치료";             // 과목 이름 (SUBJ 목록에 있는 이름)
-M(src, unit, q, opts[5], ans, exp)      // 일반 객관식
-C(src, unit, q, opts[5], ans, exp)      // 케이스(임상 시나리오) 객관식, type:"case"
-O(src, unit, q, ans, exp)               // OX (ans: 0=O, 1=X)
-K(src, unit, term, def)                 // 키워드 카드
-E(src, unit, q, keys[], model)          // 서술형 (type:"essay", 키워드로 자가채점)
+/* ===== 자료 이름 — 과목 ===== */
+(function(){
+const SJ="근골격계 물리치료", n={};          // SUBJ 의 full 이름 그대로
+const id=(s,t)=>{const k=s+t;n[k]=(n[k]||0)+1;return s+"-"+t+"-"+n[k]};
+const M=(src,unit,q,opts,ans,exp)=>QUESTIONS.push({id:id(src,"m"),subj:SJ,src,unit,q,opts,ans,exp});
+const C=(src,unit,q,opts,ans,exp)=>QUESTIONS.push({id:id(src,"c"),subj:SJ,src,unit,type:"case",q,opts,ans,exp});
+const O=(src,unit,q,ans,exp)=>OX.push({id:id(src,"o"),subj:SJ,src,unit,q,ans,exp,type:"ox",opts:["O","X"]});
+const K=(src,unit,term,def)=>KEYWORDS.push({id:id(src,"k"),subj:SJ,src,unit,term,def});
+const E=(src,unit,q,keys,model)=>QUESTIONS.push({id:id(src,"e"),subj:SJ,src,unit,type:"essay",q,opts:[],keys,model,exp:""});
+
+/* ---------- 강의 이름 객관식 ---------- */
+M("src","단원","문제?",["①","②","③","④","⑤"],0,"해설");
+})();
 ```
 
 - `ans`는 **0부터 시작하는 인덱스** (①=0 … ⑤=4). 보기는 5개.
-- `src`는 `pt-quiz.src.html`의 `SOURCES` 목록 id여야 한다(hip, knee, cv1, cv2, cv3, cpop, ns1, pa2, pa4, pa5x, pa5, pa7b, pa7, jb-cv, jb-ns 등). 새 강의자료면 SOURCES에 항목을 추가한다.
-- 문제 id는 헬퍼가 자동 생성(`src-종류-번호`). 기존 문제 순서를 바꾸거나 중간에 지우면 id가 밀려서 사용자 오답노트·북마크가 어긋나니, **새 문제는 해당 섹션 끝에 추가**한다.
+- `src`는 `SOURCES`의 id. SOURCES 항목: `{id:"hip",name:"Hip · 엉덩관절",sub:"근골격계 물리치료 · 09/14 강의"}`.
+- 족보: src id를 `jb-`로 시작(족보 화면에 모임), 문제에 `jno:시험번호`. 사진 문제: `img:"img/파일.jpg"` + 이미지를 `pwa/img/`에 넣는다. 레슨: `LESSONS.push({id,subj,week,no,title,src,unit,items:[[소제목,내용]]})`.
+- id는 헬퍼가 자동 생성(`src-종류-번호`)하므로 기존 문제 순서를 바꾸거나 중간에 지우면 id가 밀려 오답노트·북마크가 어긋난다. **새 문제는 해당 섹션 끝에 추가**.
 - 단답형은 type:"short"(`model` = 정답 텍스트).
 - 문제는 사용자가 준 강의자료·필기·족보에 근거해서 만든다. 자료에 없는 내용을 지어내지 않는다.
-- 현재 규모는 `node tools/check.js` 출력으로 확인 (2026-12 기준 객관식 등 906, OX 194, 카드 215, 레슨 39).
-- 알려진 문제: 사진 문제 이미지(`img/...jpg`) 102개가 저장소 `pwa/`에 없다. 사용자가 이미지를 주면 `pwa/img/`에 넣는다.
+- 현재 규모는 `node tools/check.js` 출력으로 확인 (2026-12-08 초기화 직후 0문항).
 
 ## 앱 동작 / 지금까지 정한 것
 
