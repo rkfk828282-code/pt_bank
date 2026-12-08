@@ -28,8 +28,9 @@ python3 tools/build.py      # pwa/index.html 생성 + sw.js 캐시 버전 자동
 ```
 
 - 배포: **Cloudflare Workers (정적 자산)**, Worker 이름 `pt-bank`. 주소: https://pt-bank.sonstar03.workers.dev
-  - 자동 배포는 **GitHub Actions** (`.github/workflows/deploy.yml`): `main` 에 `pwa/` 변경이 push 되면 `wrangler deploy` 실행 → `wrangler.toml` 의 `[assets] directory = "./pwa"` 를 배포. 저장소 Secrets `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID` 필요. 결과는 GitHub 저장소 Actions 탭.
-  - Cloudflare 대시보드의 Git 연결(Workers Builds)은 "Git 계정 연결 끊김"이 반복돼서 쓰지 않는다. 커밋한 `pwa/` 가 그대로 올라가므로 **push 전에 반드시 build.py 실행**.
+  - 자동 배포: Cloudflare 대시보드의 Git 연결(Workers Builds)이 GitHub `main` 을 감시 → 머지되면 `npx wrangler deploy` (빌드 명령 없음, 루트 `/`). 커밋한 `pwa/` 가 그대로 올라가므로 **커밋 전에 반드시 build.py 실행**. (거북목 앱 fhp-app 과 같은 방식)
+  - "Git 계정에서 연결이 끊어졌습니다"가 뜨면 GitHub → Settings → Applications → Installed GitHub Apps → Cloudflare Workers and Pages → Repository access 에 `pt_bank` 가 빠진 것.
+  - **작업 흐름(거북목 앱과 동일)**: 변경은 `claude/...` 브랜치에 커밋 → PR 생성 → 사용자가 **"머지해줘"**(또는 `+`)라고 하면 그때 main 에 머지 → 자동 배포. main 에 바로 push 하지 않는다.
   - `wrangler.toml` 의 `name` 은 대시보드 Worker 이름(`pt-bank`)과 같아야 한다. Pages 전용 설정(`pages_build_output_dir`)을 넣으면 빌드가 실패한다(실제로 있었던 일).
   - 배포 결과는 대시보드 → Workers 및 Pages → pt-bank → 배포 탭에서 확인.
 - `pwa/_headers` 는 빌드가 건드리지 않는 파일이니 지우지 않는다. 앱 경로가 `/manifest.json` 처럼 루트 기준이라 반드시 도메인 루트(예: pt-bank.xxx.workers.dev)에 배포한다.
@@ -52,7 +53,7 @@ python3 tools/build.py      # pwa/index.html 생성 + sw.js 캐시 버전 자동
    - 기존 문제와 중복되는 내용은 만들지 않는다.
 3. **검사**: `node tools/check.js` — 오류 0이어야 한다. "기존 id 사라짐/바뀜"이 나오면 머지가 잘못된 것이니 고친다.
 4. **빌드**: `python3 tools/build.py --zip` → 아래 "검증"대로 브라우저 확인.
-5. **마무리**: `node tools/check.js --save` 로 스냅샷 갱신 → 처리한 자료를 `자료/반영완료/`로 이동 → 커밋(+가능하면 push).
+5. **마무리**: `node tools/check.js --save` 로 스냅샷 갱신 → 처리한 자료를 `자료/반영완료/`로 이동 → 브랜치에 커밋·push → PR 생성. 사용자가 "머지해줘" 하면 머지(→ 자동 배포).
 6. **보고**: 과목·강의별로 몇 문제(객관식/케이스/OX/카드) 추가됐는지 쉽게 요약 + 배포 방법(자동 배포 or `dist/ptbank-pwa.zip` drag & drop).
 
 ## 검증
