@@ -104,7 +104,7 @@ button{font-family:inherit;color:inherit}
 .qmeta .num{margin-left:auto;font-variant-numeric:tabular-nums}
 .star{border:0;background:none;font-size:20px;color:var(--muted);cursor:pointer;padding:0 4px;line-height:1}
 .star.on{color:#f0b429}
-.q{font-size:18px;font-weight:700;margin:14px 0 18px;letter-spacing:-.01em;text-wrap:pretty}
+.q{font-size:18px;font-weight:700;margin:14px 0 18px;letter-spacing:-.01em;text-wrap:pretty;white-space:pre-line}
 .opts{display:grid;gap:8px}
 .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:14px 16px;border:1.5px solid transparent;background:var(--panel);border-radius:16px;font-size:15px;cursor:pointer}
 .opt b{color:var(--muted);flex:none}
@@ -330,7 +330,11 @@ const SOURCES=[
   /* 강의자료·족보별 항목: {id:"짧은영문id",name:"표시 이름 · 부제",sub:"과목 · 설명"} — 족보는 id를 "jb-"로 시작 */
   {id:"pa9",name:"병리 9장 종양",sub:"병리학 · 원포인트 레슨 기말 9~10주차"},
   {id:"pa12",name:"병리 12장 심장혈관계통",sub:"병리학 · 원포인트 레슨 기말 11주차"},
-  {id:"pa17",name:"병리 17장 신경계 질환",sub:"병리학 · 원포인트 레슨 기말 12~13주차"}
+  {id:"pa17",name:"병리 17장 신경계 질환",sub:"병리학 · 원포인트 레슨 기말 12~13주차"},
+ {id:"msop",name:"근골 원포 7~12주차",sub:"근골격계 물리치료 · 원포인트 레슨 기말 (서술형)"},
+ {id:"mscx",name:"근골 목뼈 질환",sub:"근골격계 물리치료 · Cervical Spine (케이스 객관식)"},
+ {id:"msth",name:"근골 등뼈 질환",sub:"근골격계 물리치료 · Thoracic Spine (케이스 객관식)"},
+ {id:"mslx",name:"근골 허리뼈 질환",sub:"근골격계 물리치료 · Lumbar Spine (케이스 객관식)"}
 ];
 const srcOf=it=>SOURCES.some(x=>x.id===it.src)?it.src:"sample";
 
@@ -387,7 +391,7 @@ function gradeSA(q,txt){const u=nrm(txt);if(!u)return false;
 const keyHits=(q,txt)=>{const u=nrm(txt);return (q.keys||[]).map(k=>({k,hit:!!u&&u.includes(nrm(k))}))};
 const ansTxt=(q,k=q.ans)=>isSA(q)?esc(q.model):isES(q)?"모범답안 참고":isOX(q)?q.opts[k]:L[k]+" "+esc(q.opts[k]);
 const pickTxt=(q,k)=>isTyped(q)?esc(k||""):isOX(q)?q.opts[k]:L[k];
-const typeTag=q=>isSA(q)?`<span class="tag">주관식</span>`:isES(q)?`<span class="tag">서술형</span>`:"";
+const typeTag=q=>isSA(q)?`<span class="tag">주관식</span>`:isES(q)?`<span class="tag">서술형</span>`:q.type==="case"?`<span class="tag">케이스</span>`:"";
 function optsHtml(q,sel){
   if(isSA(q))return `<div class="sa"><input id="sain" type="text" autocomplete="off" placeholder="정답을 입력하세요" value="${esc(sel||"")}"></div>`;
   if(isES(q))return `<div class="sa"><textarea id="sain" placeholder="답안을 서술해 보세요 (키워드 위주로)">${esc(sel||"")}</textarea></div>`;
@@ -765,7 +769,7 @@ function subjHub(full){
   </div>
   ${hasCaseQ?`<div class="label">문제 유형별 풀기</div>
   <div class="list">
-    <button class="row" id="rnormal"><span class="ic">📝</span><span class="tx"><b>일반 객관식</b><span style="font-size:13px;color:var(--muted)">${normalQs.length}문항 · 푼 것 ${normalQs.filter(q=>q.id in S.solved).length}</span></span><span class="n">›</span></button>
+    <button class="row" id="rnormal" ${normalQs.length?"":"hidden"}><span class="ic">📝</span><span class="tx"><b>일반 객관식</b><span style="font-size:13px;color:var(--muted)">${normalQs.length}문항 · 푼 것 ${normalQs.filter(q=>q.id in S.solved).length}</span></span><span class="n">›</span></button>
     <button class="row" id="rcase"><span class="ic">🏥</span><span class="tx"><b>케이스 시나리오</b><span style="font-size:13px;color:var(--muted)">${caseQs.length}문항 · 임상 사례 객관식</span></span><span class="n">›</span></button>
   </div>`:""}
   <div class="label">복습</div>
