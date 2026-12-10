@@ -1,7 +1,7 @@
 // 피티뱅크 Service Worker — offline cache
 // 앱 화면(HTML)은 네트워크 우선: 인터넷이 되면 항상 최신 버전, 안 되면 저장된 버전.
 // 아이콘 등 나머지는 캐시 우선.
-const CACHE = 'ptbank-v18';
+const CACHE = 'ptbank-v21';
 const ASSETS = ['/', '/index.html', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', e => {

@@ -9,7 +9,7 @@ SRC = os.path.join(ROOT, 'src')
 OUT = os.path.join(ROOT, 'pwa', 'index.html')
 
 # 순서 중요: data-zshuffle.js 는 반드시 마지막
-DATA_FILES = ['data-patho.js', 'data-patho2.js', 'data-ms.js', 'data-neuro.js', 'data-zshuffle.js']
+DATA_FILES = ['data-patho.js', 'data-patho2.js', 'data-ms.js', 'data-cardio.js', 'data-neuro.js', 'data-zshuffle.js']
 
 PWA_TAGS = '''<link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/png" href="/icons/icon-192.png">
