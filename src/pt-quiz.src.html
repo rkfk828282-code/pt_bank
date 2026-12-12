@@ -787,6 +787,7 @@ function subjHub(full){
   <div class="label">복습</div>
   <div class="list">
     <button class="row" id="rl" ${lOf(full).length?"":"disabled"}><span class="ic">💡</span><span class="tx"><b>원포인트 레슨</b><span style="font-size:13px;color:var(--muted)">${lOf(full).length}개 · 읽음 ${lOf(full).filter(l=>S.lr[l.id]).length}</span></span><span class="n">›</span></button>
+    ${!hasCaseQ&&qs.some(isTyped)&&qs.some(q=>!q.type)?`<button class="row" id="rmc"><span class="ic">🔘</span><span class="tx"><b>객관식만 풀기</b><span style="font-size:13px;color:var(--muted)">${qs.filter(q=>!q.type).length}문항 · 푼 것 ${qs.filter(q=>!q.type&&q.id in S.solved).length}</span></span><span class="n">›</span></button>`:""}
     ${qs.some(isSA)?`<button class="row" id="rsa"><span class="ic">✏️</span><span class="tx"><b>주관식(단답)만 풀기</b><span style="font-size:13px;color:var(--muted)">${qs.filter(isSA).length}문항 · 푼 것 ${qs.filter(q=>isSA(q)&&q.id in S.solved).length}</span></span><span class="n">›</span></button>`:""}
     ${qs.some(isES)?`<button class="row" id="res"><span class="ic">✍️</span><span class="tx"><b>서술형만 풀기</b><span style="font-size:13px;color:var(--muted)">${qs.filter(isES).length}문항 · 모범답안과 비교해 자가채점</span></span><span class="n">›</span></button>`:""}
     <button class="row" id="ro" ${ox.length?"":"disabled"} ${ox.length||!qs.some(isTyped)?"":"hidden"}><span class="ic">⭕</span><span class="tx"><b>OX 퀴즈</b><span style="font-size:13px;color:var(--muted)">${ox.length}문항 · 푼 것 ${ox.filter(q=>q.id in S.solved).length}</span></span><span class="n">›</span></button>
@@ -800,6 +801,7 @@ function subjHub(full){
   document.getElementById("ro").onclick=()=>practice(shuffle(ox),s.n+" OX",back,{subj:full,mode:"OX 퀴즈"});
   document.getElementById("rw").onclick=()=>practice(shuffle(wr),s.n+" 오답",back,{fromWrong:true,subj:full,mode:"오답 복습"});
   document.getElementById("rk").onclick=()=>{cardSubj=full;deck(shuffle(kn),s.n+" 못 외운 카드")};
+  const rmc=document.getElementById("rmc");if(rmc)rmc.onclick=()=>{const l=qs.filter(q=>!q.type),t=l.filter(q=>!(q.id in S.solved));practice(shuffle(t.length?t:l),s.n+" 객관식",back,{subj:full,mode:"객관식"})};
   const rsa=document.getElementById("rsa");if(rsa)rsa.onclick=()=>{const l=qs.filter(isSA),t=l.filter(q=>!(q.id in S.solved));practice(shuffle(t.length?t:l),s.n+" 주관식",back,{subj:full,mode:"주관식"})};
   const res=document.getElementById("res");if(res)res.onclick=()=>{const l=qs.filter(isES),t=l.filter(q=>!(q.id in S.solved));practice(shuffle(t.length?t:l),s.n+" 서술형",back,{subj:full,mode:"서술형"})};
   if(hasCaseQ){
