@@ -2945,6 +2945,9 @@ function subjHub(full){
     <button class="hcard blue" id="hq" ${qs.length?"":"disabled"}><strong>문제 풀기</strong><span>${qs.length?(left?`안 푼 문제 ${left}개`:"다시 풀기"):"문제 없음"}</span><i>📘</i></button>
     <button class="hcard" id="hk" ${ks.length?"":"disabled"}><strong>키워드 카드</strong><span>${ks.length?`외움 ${ky} · 못 외움 ${kn.length}`:"카드 없음"}</span><i>🃏</i></button>
   </div>
+  ${chapsOf(full).length>1?`<div class="label">챕터별 풀기</div>
+  <div class="list">${chapsOf(full).map(c=>{const d=c.items.filter(q=>q.id in S.solved).length;
+    return `<button class="row" data-ch="${c.src.id}"><span class="ic">📖</span><span class="tx"><b>${esc(c.src.name)}</b><span class="bar"><i style="width:${d/c.items.length*100}%"></i></span></span><span class="n">${d}/${c.items.length}</span></button>`}).join("")}</div>`:""}
   ${hasCaseQ?`<div class="label">문제 유형별 풀기</div>
   <div class="list">
     <button class="row" id="rnormal" ${normalQs.length?"":"hidden"}><span class="ic">📝</span><span class="tx"><b>일반 객관식</b><span style="font-size:13px;color:var(--muted)">${normalQs.length}문항 · 푼 것 ${normalQs.filter(q=>q.id in S.solved).length}</span></span><span class="n">›</span></button>
@@ -2962,6 +2965,7 @@ function subjHub(full){
   </div>`;
   const back=()=>subjHub(full);
   document.getElementById("hq").onclick=()=>startSubj(full,back);
+  V.querySelectorAll("[data-ch]").forEach(x=>x.onclick=()=>chapHub(full,x.dataset.ch,back));
   document.getElementById("hk").onclick=()=>{cardSubj=full;cards()};
   document.getElementById("rl").onclick=()=>{lessonSubj=full;lessonHome(back)};
   document.getElementById("ro").onclick=()=>practice(shuffle(ox),s.n+" OX",back,{subj:full,mode:"OX 퀴즈"});
@@ -2974,6 +2978,47 @@ function subjHub(full){
     document.getElementById("rnormal").onclick=()=>startSubj(full,back,"normal");
     document.getElementById("rcase").onclick=()=>startSubj(full,back,"case");
   }
+}
+
+/* ===== 챕터(자료)별 풀기 ===== */
+function chapsOf(full){
+  const all=qOf(full).concat(oxOf(full));
+  const cs=SOURCES.map((src,i)=>({src,i,items:all.filter(x=>srcOf(x)===src.id)})).filter(c=>c.items.length);
+  const no=c=>{const m=c.src.name.match(/(\d+)장/);return m?+m[1]:null};
+  if(cs.every(c=>no(c)!==null))cs.sort((x,y)=>no(x)-no(y)||x.i-y.i);
+  return cs;
+}
+function chapHub(full,sid,ret){
+  const s=info(full),src=SOURCES.find(x=>x.id===sid);if(!src)return ret();
+  const items=qOf(full).concat(oxOf(full)).filter(x=>srcOf(x)===sid);if(!items.length)return ret();
+  setTop(src.name.split(" ·")[0],ret,"home");
+  const me=()=>chapHub(full,sid,ret);
+  const solvedN=l=>l.filter(q=>q.id in S.solved).length;
+  const types=[
+    ["객관식","🔘",items.filter(q=>!q.type&&q.opts)],
+    ["케이스 시나리오","🏥",items.filter(q=>q.type==="case")],
+    ["주관식(단답)","✏️",items.filter(isSA)],
+    ["서술형","✍️",items.filter(isES)],
+    ["OX 퀴즈","⭕",items.filter(q=>q.type==="ox")]
+  ].filter(t=>t[2].length);
+  const wr=items.filter(q=>S.wrong.includes(q.id));
+  const units=[...new Set(items.map(x=>x.unit).filter(Boolean))];
+  const left=items.length-solvedN(items);
+  V.innerHTML=`<p class="greet">${s.ic} ${esc(src.name)}<br><small style="font-size:13px;color:var(--muted);font-weight:400">${esc(src.sub)}</small></p>
+  <div class="hero">
+    <button class="hcard blue" id="ca"><strong>이 챕터 전부 풀기</strong><span>${items.length}문항 · ${left?`안 푼 문제 ${left}개`:"다시 풀기"}</span><i>📖</i></button>
+    <button class="hcard" id="cw" ${wr.length?"":"disabled"}><strong>이 챕터 오답</strong><span>${wr.length?`${wr.length}문항`:"오답 없음"}</span><i>📝</i></button>
+  </div>
+  ${types.length>1?`<div class="label">유형별</div><div class="list">${types.map((t,k)=>`<button class="row" data-t="${k}"><span class="ic">${t[1]}</span><span class="tx"><b>${t[0]}만 풀기</b><span style="font-size:13px;color:var(--muted)">${t[2].length}문항 · 푼 것 ${solvedN(t[2])}</span></span><span class="n">›</span></button>`).join("")}</div>`:""}
+  ${units.length>1?`<div class="label">단원별</div><div class="list">${units.map((u,k)=>{const l=items.filter(x=>x.unit===u),d=solvedN(l);
+    return `<button class="row" data-u="${k}"><span class="tx"><b style="font-weight:500">${esc(u)}</b><span class="bar"><i style="width:${d/l.length*100}%"></i></span></span><span class="n">${d}/${l.length}</span></button>`}).join("")}</div>`:""}
+  <p class="note">안 푼 문제부터 나오고, 다 풀었으면 처음부터 다시 나옵니다.</p>`;
+  const go=(l,nm,mode)=>{const t=l.filter(q=>!(q.id in S.solved));practice(shuffle(t.length?t:l),nm,me,{subj:full,mode})};
+  const nm=src.name.split(" ·")[0];
+  document.getElementById("ca").onclick=()=>go(items,nm,"챕터별");
+  document.getElementById("cw").onclick=()=>practice(shuffle(wr),nm+" 오답",me,{fromWrong:true,subj:full,mode:"오답 복습"});
+  V.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const t=types[+b.dataset.t];go(t[2],nm+" "+t[0],t[0])});
+  V.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{const u=units[+b.dataset.u];go(items.filter(x=>x.unit===u),nm+" · "+u,"단원별")});
 }
 
 /* ===== 마이피티 ===== */
